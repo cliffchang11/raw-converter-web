@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAW 檔案批量轉檔工具 - 保留原始 EXIF</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="shortcut icon" href="/favicon.png" type="image/png">
+    <!-- 引入 Outfit 現代字型與 FontAwesome 圖標 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0f131a;
+            --card-bg: rgba(22, 28, 38, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-primary: #3b82f6; /* 科技藍 */
+            --accent-secondary: #10b981; /* 翠綠 */
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --danger-color: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.5);
+            --border-radius: 16px;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            perspective: 1000px;
+        }
+
+        /* 玻璃擬態主卡片 */
+        .main-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+            position: relative;
+        }
+
+        /* 標題設計 */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            box-shadow: 0 0 20px var(--accent-glow);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+            color: white;
+            animation: pulse 3s infinite alternate;
+        }
+
+        .logo-area.app-logo {
+            border-radius: 16px;
+            overflow: hidden;
+            background: none;
+            width: 72px;
+            height: 72px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #ffffff 60%, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* 表單與控制項 */
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 0.6rem;
+            color: var(--text-primary);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            background: rgba(15, 19, 26, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all var(--transition-speed);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+            background: rgba(15, 19, 26, 0.8);
+        }
+
+        .scan-btn {
+            margin-left: 10px;
+            padding: 0 20px;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid var(--accent-primary);
+            border-radius: 10px;
+            color: var(--accent-primary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            white-space: nowrap;
+        }
+
+        .scan-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* 雙選卡片選擇器（格式與模式） */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option-card {
+            background: rgba(15, 19, 26, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            border-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.08);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .option-card.selected.green {
+            border-color: var(--accent-secondary);
+            background: rgba(16, 185, 129, 0.06);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
+        }
+
+        .option-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .option-card p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .option-card .check-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 0.9rem;
+            color: var(--accent-primary);
+            opacity: 0;
+            transition: opacity var(--transition-speed);
+        }
+
+        .option-card.selected .check-badge {
+            opacity: 1;
+        }
+        
+        .option-card.selected.green .check-badge {
+            color: var(--accent-secondary);
+        }
+
+        /* 掃描結果展示卡 */
+        .info-panel {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1.8rem;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .info-panel i {
+            font-size: 1.8rem;
+            color: var(--accent-secondary);
+        }
+
+        .info-text h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .info-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* 動作按鈕 */
+        .action-area {
+            margin-top: 2rem;
+        }
+
+        .btn-gradient {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn-gradient:active {
+            transform: translateY(0);
+        }
+
+        /* 進度面板 */
+        .progress-card {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progress-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .progress-percent {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        /* 橫向進度條 */
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 5px;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* 當前轉換狀態數據 */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .status-box {
+            background: rgba(15, 19, 26, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .status-box .label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .status-box .value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .status-box .value.green {
+            color: var(--accent-secondary);
+        }
+
+        .status-box .value.blue {
+            color: var(--accent-primary);
+        }
+
+        .current-file-info {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--card-border);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.8rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .current-file-info i {
+            color: var(--accent-primary);
+            animation: spin 2s linear infinite;
+        }
+
+        .stop-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger-color);
+            border-radius: 10px;
+            color: var(--danger-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stop-btn:hover {
+            background: var(--danger-color);
+            color: white;
+            box-shadow: 0 0 15px var(--danger-glow);
+        }
+
+        /* 成功結算報告面板 */
+        .report-panel {
+            display: none;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            animation: zoomIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .report-icon {
+            width: 72px;
+            height: 72px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid var(--accent-secondary);
+            color: var(--accent-secondary);
+            font-size: 2.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .report-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-box {
+            background: rgba(15, 19, 26, 0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 1.2rem 0.8rem;
+        }
+
+        .report-box .label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .report-box .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .report-box .value.blue {
+            color: var(--accent-primary);
+        }
+
+        .report-box .value.green {
+            color: var(--accent-secondary);
+        }
+
+        .back-btn {
+            padding: 12px 30px;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .back-btn:hover {
+            box-shadow: 0 8px 25px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        /* 錯誤提示 */
+        .error-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #ef4444;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .error-toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 轉場動畫 */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px var(--accent-glow); }
+            100% { box-shadow: 0 0 30px var(--accent-glow); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        /* Cliff 客製徽章 - 殿堂級 UI 設計 */
+        .cliff-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(15, 19, 26, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 18px;
+            border-radius: 50px;
+            color: rgba(243, 244, 246, 0.85);
+            font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 999;
+            user-select: none;
+            cursor: default;
+        }
+        
+        .cliff-badge i {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 0.95rem;
+            filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.3));
+            transition: transform 0.4s ease;
+        }
+        
+        .cliff-badge .designer-name {
+            background: linear-gradient(135deg, #60a5fa, #34d399); /* 科技藍綠漸層 */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            margin-left: 2px;
+            text-shadow: 0 0 15px rgba(96, 165, 250, 0.2);
+        }
+        
+        .cliff-badge:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: rgba(59, 130, 246, 0.4);
+            color: #ffffff;
+            box-shadow: 0 12px 40px rgba(59, 130, 246, 0.25),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .cliff-badge:hover i {
+            transform: rotate(15deg) scale(1.15); /* 皇冠微旋轉放大 */
+        }
+
+        /* 1. 流光發光邊框效果 */
+        .main-card::after {
+            content: '';
+            position: absolute;
+            inset: -1.5px;
+            border-radius: var(--border-radius);
+            padding: 1.5px;
+            background: linear-gradient(135deg, #3b82f6, #10b981, #a855f7, #3b82f6);
+            background-size: 300% 300%;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: 1;
+            pointer-events: none;
+            animation: glow-flow 8s ease infinite;
+            opacity: 0.15;
+            transition: opacity 0.5s ease;
+        }
+        
+        .main-card:hover::after,
+        .main-card.glowing::after {
+            opacity: 0.45;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        }
+        
+        @keyframes glow-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 2. 掃描流光骨架屏 */
+        .skeleton-loader {
+            display: none; /* 預設隱藏 */
+            align-items: center;
+            gap: 16px;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            width: 100%;
+            animation: pulse-shimmer 2s infinite ease-in-out;
+            margin-top: 15px;
+        }
+        
+        .skeleton-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer-effect 1.5s infinite linear;
+        }
+        
+        .skeleton-text-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .skeleton-title {
+            width: 40%;
+            height: 14px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer-effect 1.5s infinite linear;
+        }
+        
+        .skeleton-desc {
+            width: 75%;
+            height: 10px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: shimmer-effect 1.5s infinite linear;
+        }
+        
+        @keyframes shimmer-effect {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        @keyframes pulse-shimmer {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* 3. 進度條液態波浪效果 */
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)) !important;
+            background-size: 200% 100% !important;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.4);
+            transition: width 0.4s cubic-bezier(0.1, 0.8, 0.25, 1) !important;
+        }
+        
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.15) 0px,
+                rgba(255, 255, 255, 0.15) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            background-size: 40px 40px;
+            animation: progress-stripes 1.2s linear infinite;
+        }
+        
+        @keyframes progress-stripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 0; }
+        }
+
+        /* 4. Canvas Confetti 樣式 */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Cliff 徽章與 Logo 金光閃爍 */
+        @keyframes crown-sparkle {
+            0%, 100% { filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.3)); }
+            50% { filter: drop-shadow(0 0 15px rgba(245, 158, 11, 0.9)) saturate(1.5); }
+        }
+        
+        .sparkling i {
+            animation: crown-sparkle 1.5s ease-in-out infinite;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), #a855f7) !important;
+            color: var(--text-primary) !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+        
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 主功能分頁切換 -->
+        <div class="main-feature-tabs" style="display: flex; background: rgba(15, 19, 26, 0.75); border: 1px solid var(--card-border); padding: 6px; border-radius: 14px; margin-bottom: 1.25rem; gap: 6px; backdrop-filter: blur(12px);">
+            <button id="feature-tab-raw" class="tab-btn active" onclick="switchAppFeature('raw')" style="flex: 1; padding: 12px; border-radius: 10px; border: none; background: var(--accent-primary); color: #fff; cursor: pointer; transition: all 0.25s; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> RAW 批量轉檔
+            </button>
+            <button id="feature-tab-organizer" class="tab-btn" onclick="switchAppFeature('organizer')" style="flex: 1; padding: 12px; border-radius: 10px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; transition: all 0.25s; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;">
+                <i class="fa-solid fa-location-dot"></i> 照片地點分類 (Google 相簿整理)
+            </button>
+        </div>
+
+        <div id="feature-raw-view">
+        <!-- 1. 設定面板 -->
+        <div id="setup-panel" class="main-card">
+            <header>
+                <div class="logo-area app-logo">
+                    <img src="/favicon.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <h1>RAW 檔案批量轉檔工具</h1>
+                <p class="subtitle">完美保留 EXIF 拍攝時間與 GPS 地點中繼資料</p>
+            </header>
+
+            <!-- 模式切換按鈕組 -->
+            <div class="mode-selector-wrapper" style="display: flex; background: rgba(15, 19, 26, 0.4); border: 1px solid var(--card-border); padding: 4px; border-radius: 10px; margin-bottom: 1.5rem; gap: 4px;">
+                <button id="mode-tab-local" class="tab-btn active" onclick="switchSystemMode('local')" style="flex: 1; padding: 10px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; transition: all 0.3s; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-laptop"></i> 本機處理模式 (免上傳)
+                </button>
+                <button id="mode-tab-web" class="tab-btn" onclick="switchSystemMode('web')" style="flex: 1; padding: 10px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; transition: all 0.3s; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> 網頁上傳模式 (遠端訪客)
+                </button>
+            </div>
+
+            <div id="local-mode-fields">
+            <div class="form-group">
+                <label for="source-dir">1. 包含 RAW 檔的「來源資料夾」路徑</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <input type="text" id="source-dir" placeholder="選擇或輸入來源資料夾路徑..." autocomplete="off">
+                    <button class="scan-btn" id="btn-choose-source" style="margin-right: 5px; background: rgba(59, 130, 246, 0.15); border-color: var(--accent-primary);"><i class="fa-regular fa-folder-open"></i> 瀏覽...</button>
+                    <button class="scan-btn" id="btn-scan"><i class="fa-solid fa-magnifying-glass"></i> 掃描照片</button>
+                </div>
+            </div>
+
+            <!-- 掃描結果顯示 -->
+            <div class="info-panel" id="scan-result-panel">
+                <i class="fa-solid fa-circle-check"></i>
+                <div class="info-text">
+                    <h4 id="scan-title">掃描成功</h4>
+                    <p id="scan-details">找到 0 個檔案，共計 0.0 MB</p>
+                </div>
+            </div>
+
+            <!-- 掃描骨架屏預留區 -->
+            <div class="skeleton-loader" id="scan-skeleton">
+                <div class="skeleton-icon"></div>
+                <div class="skeleton-text-wrapper">
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-desc"></div>
+                </div>
+            </div>
+
+            <!-- 輸出路徑 -->
+            <div class="form-group">
+                <label for="dest-dir">2. 轉檔照片「輸出資料夾」路徑</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-folder-arrow-down"></i>
+                    <input type="text" id="dest-dir" placeholder="選擇或輸入輸出資料夾路徑... (保留空白將自動建立 converted_images)" autocomplete="off">
+                    <button class="scan-btn" id="btn-choose-dest" style="background: rgba(59, 130, 246, 0.15); border-color: var(--accent-primary);"><i class="fa-regular fa-folder-open"></i> 瀏覽...</button>
+                </div>
+            </div>
+
+            </div> <!-- 結束 local-mode-fields -->
+
+            <!-- 網頁上傳模式的檔案上傳區 -->
+            <div id="web-mode-fields" style="display: none; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label>1. 選擇您電腦上的 RAW 照片檔案</label>
+                    <div id="upload-dropzone" style="border: 2px dashed rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 2.5rem 1.5rem; text-align: center; background: rgba(15, 19, 26, 0.2); cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 12px; position: relative;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2.8rem; color: var(--accent-primary);"></i>
+                        <h3 style="font-size: 1.1rem; margin: 0; color: var(--text-primary);">拖曳 RAW 照片至此，或點選選擇檔案</h3>
+                        <p style="font-size: 0.8rem; margin: 0; color: var(--text-secondary);">支援 .NEF, .CR2, .CR3, .ARW, .DNG, .ORF 等格式</p>
+                        <input type="file" id="web-file-input" multiple accept=".nef,.cr2,.cr3,.arw,.dng,.orf,.rw2,.pef,.sr2,.raf" style="display: none;">
+                    </div>
+                </div>
+                
+                <!-- 已選取檔案清單與上傳狀態 -->
+                <div id="web-selected-info" class="info-panel" style="display: none; margin-top: 1rem;">
+                    <i class="fa-solid fa-file-image" style="color: var(--accent-primary);"></i>
+                    <div class="info-text">
+                        <h4 style="margin: 0; font-size: 0.9rem; color: var(--text-primary);">已選取照片</h4>
+                        <p id="lbl-web-files-count" style="margin: 3px 0 0 0; font-size: 0.8rem; color: var(--text-secondary);">已選擇 0 個檔案，共計 0.0 MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 輸出格式 -->
+            <div class="form-group">
+                <label>3. 選擇輸出格式</label>
+                <div class="options-grid">
+                    <div class="option-card selected" id="format-jpg" onclick="selectFormat('jpg')">
+                        <i class="fa-solid fa-circle-check check-badge"></i>
+                        <h3><i class="fa-regular fa-image"></i> JPEG (.jpg)</h3>
+                        <p>相容性最強，適用於所有裝置、電腦與社群平台。</p>
+                    </div>
+                    <div class="option-card" id="format-heif" onclick="selectFormat('heif')">
+                        <i class="fa-solid fa-circle-check check-badge"></i>
+                        <h3><i class="fa-solid fa-file-image"></i> HEIF (.heic)</h3>
+                        <p>高壓縮率！節省高達 50% 容量，並保留絕佳畫質。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 進階選項 -->
+            <div class="form-group" style="margin-top: 1.5rem;">
+                <label>4. 進階設定選項</label>
+                <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border); padding: 12px 18px; border-radius: 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.3s; user-select: none;" id="rename-container">
+                    <input type="checkbox" id="rename-time" style="width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent-primary);" checked onclick="event.stopPropagation();">
+                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                        <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-primary);">輸出檔名自動加入「拍攝時間前綴」</span>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">格式如: 20260715_103015_原文件名.jpg，讓相片在任何資料夾中均可「依拍攝時間排序」</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-area">
+                <button class="btn-gradient" id="btn-start"><i class="fa-solid fa-play"></i> 開始批次轉檔</button>
+            </div>
+
+        </div>
+
+        <!-- 2. 進度面板 -->
+        <div id="running-panel" class="main-card progress-card">
+            <header>
+                <div class="logo-area" style="background: linear-gradient(135deg, var(--accent-primary), #a855f7); box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);">
+                    <i class="fa-solid fa-arrows-spin fa-spin"></i>
+                </div>
+                <h1>照片轉換中...</h1>
+                <p class="subtitle">正在複製 EXIF 元資料至新生成的照片</p>
+            </header>
+
+            <div class="progress-header">
+                <span class="progress-title">轉檔進度</span>
+                <span class="progress-percent" id="lbl-percent">0%</span>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="bar-fill"></div>
+            </div>
+
+            <div class="status-grid">
+                <div class="status-box">
+                    <div class="label">已成功張數</div>
+                    <div class="value green" id="lbl-success">0</div>
+                </div>
+                <div class="status-box">
+                    <div class="label">失敗張數</div>
+                    <div class="value" style="color: var(--danger-color);" id="lbl-fail">0</div>
+                </div>
+                <div class="status-box">
+                    <div class="label">已省下空間</div>
+                    <div class="value blue" id="lbl-saved">0.0 MB</div>
+                </div>
+            </div>
+
+            <!-- 預估時間網格 -->
+            <div class="status-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 1.8rem; margin-top: -0.5rem;">
+                <div class="status-box">
+                    <div class="label">預估剩餘時間</div>
+                    <div class="value" id="lbl-time-remaining" style="color: var(--accent-primary); font-weight: bold; font-size: 1.15rem;">計算中...</div>
+                </div>
+                <div class="status-box">
+                    <div class="label">預估完成時間</div>
+                    <div class="value" id="lbl-time-completion" style="color: #a855f7; font-weight: bold; font-size: 1.15rem;">計算中...</div>
+                </div>
+            </div>
+
+            <div class="current-file-info">
+                <i class="fa-solid fa-circle-notch"></i>
+                <span>正在處理：<strong id="lbl-current-file">無</strong></span>
+            </div>
+
+            <button class="stop-btn" id="btn-stop"><i class="fa-solid fa-circle-stop"></i> 停止轉檔任務</button>
+        </div>
+
+        <!-- 3. 結算報告面板 -->
+        <div id="result-panel" class="main-card report-panel">
+            <div class="report-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 class="report-title">照片批次轉換成功！</h2>
+            <p class="report-desc" id="lbl-report-desc">所有照片已安全輸出，且原始 EXIF 資料已完美寫入。</p>
+
+            <div class="report-grid">
+                <div class="report-box">
+                    <div class="label">共成功轉換</div>
+                    <div class="value green" id="lbl-report-success">0 張</div>
+                </div>
+                <div class="report-box">
+                    <div class="label">節省硬碟空間</div>
+                    <div class="value blue" id="lbl-report-saved">0.0 MB</div>
+                </div>
+                <div class="report-box">
+                    <div class="label">總計耗時</div>
+                    <div class="value" id="lbl-report-time">0.0 秒</div>
+                </div>
+                <div class="report-box">
+                    <div class="label">平均每張速度</div>
+                    <div class="value" id="lbl-report-speed">0.0 秒</div>
+                </div>
+            </div>
+
+            <!-- 錯誤提示區塊 -->
+            <div id="report-error-box" class="report-box error-box" style="display: none; margin-bottom: 1.5rem; text-align: left; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1.2rem; width: 100%; box-sizing: border-box;">
+                <div class="label" style="color: #ef4444; font-weight: bold; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> 照片轉換失敗或系統異常資訊
+                </div>
+                <div class="value" id="lbl-report-error" style="font-size: 0.9rem; color: #f87171; font-family: monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.4;">無詳細資訊</div>
+            </div>
+
+            <!-- 下載 ZIP 按鈕 -->
+            <button class="btn-gradient" id="btn-download-zip" style="display: none; margin-bottom: 1rem; width: 100%; justify-content: center; background: linear-gradient(135deg, #10b981, #3b82f6); box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);">
+                <i class="fa-solid fa-file-zipper"></i> 一鍵下載轉檔照片 (.zip)
+            </button>
+
+            <button class="back-btn" id="btn-back">返回控制面板</button>
+        </div>
+        </div> <!-- 結束 feature-raw-view -->
+
+        <!-- 照片地點分類功能面板 -->
+        <div id="feature-organizer-view" style="display: none;">
+            <div class="main-card">
+                <header>
+                    <div class="logo-area app-logo" style="background: linear-gradient(135deg, #10b981, #3b82f6);">
+                        <i class="fa-solid fa-map-location-dot" style="font-size: 1.8rem; color: #fff;"></i>
+                    </div>
+                    <h1>照片智慧地點與日期分類</h1>
+                    <p class="subtitle">自動依拍攝地點與日期分組、跨日合併，分離截圖零散照與非照片檔</p>
+                </header>
+
+                <div class="form-group">
+                    <label for="org-source-dir">1. iPhone 月份照片與檔案「來源資料夾」</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <input type="text" id="org-source-dir" placeholder="選擇或輸入包含月份照片與檔案的資料夾路徑..." autocomplete="off">
+                        <button class="scan-btn" id="btn-org-choose-source" style="background: rgba(59, 130, 246, 0.15); border-color: var(--accent-primary);"><i class="fa-regular fa-folder-open"></i> 瀏覽...</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="org-dest-dir">2. 整理後「輸出資料夾」路徑</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-folder-tree"></i>
+                        <input type="text" id="org-dest-dir" placeholder="選擇或輸入輸出資料夾... (留白將自動建立 organized_photos)" autocomplete="off">
+                        <button class="scan-btn" id="btn-org-choose-dest" style="background: rgba(59, 130, 246, 0.15); border-color: var(--accent-primary);"><i class="fa-regular fa-folder-open"></i> 瀏覽...</button>
+                    </div>
+                </div>
+
+                <div class="options-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="org-distance">同地點半徑 (公尺)</label>
+                        <input type="number" id="org-distance" value="1000" min="100" max="50000" step="100" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border); background: rgba(15, 19, 26, 0.6); color: var(--text-primary);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="org-min-photos">零散門檻 (最少張數)</label>
+                        <input type="number" id="org-min-photos" value="3" min="1" max="50" step="1" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border); background: rgba(15, 19, 26, 0.6); color: var(--text-primary);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="org-operation">檔案操作模式</label>
+                        <select id="org-operation" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border); background: rgba(15, 19, 26, 0.9); color: var(--text-primary);">
+                            <option value="copy" selected>複製 (保留原檔，最安全)</option>
+                            <option value="move">移動 (搬走原檔，省空間)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-gradient" id="btn-org-scan" style="width: 100%; justify-content: center; margin-bottom: 1rem;">
+                    <i class="fa-solid fa-magnifying-glass-location"></i> 掃描分析並預覽分類
+                </button>
+
+                <!-- 預覽分類結果區 -->
+                <div id="org-preview-section" style="display: none; margin-top: 1.25rem; border-top: 1px solid var(--card-border); padding-top: 1.25rem;">
+                    <div class="info-panel show" id="org-summary-panel" style="display: flex; margin-bottom: 1rem;">
+                        <i class="fa-solid fa-layer-group" style="color: #10b981;"></i>
+                        <div class="info-text">
+                            <h4 id="org-summary-title">分析完成</h4>
+                            <p id="org-summary-desc">共掃描 0 個檔案</p>
+                        </div>
+                    </div>
+
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                        <i class="fa-solid fa-pen-to-square"></i> 確認以下預計建立的資料夾，您可以直接修改右側資料夾名稱：
+                    </p>
+
+                    <div id="org-groups-list" style="display: flex; flex-direction: column; gap: 0.65rem; max-height: 360px; overflow-y: auto; padding-right: 4px; margin-bottom: 1.25rem;"></div>
+
+                    <button class="btn-gradient" id="btn-org-execute" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="fa-solid fa-play"></i> 開始整理資料夾
+                    </button>
+                </div>
+
+                <!-- 整理進度區 -->
+                <div id="org-progress-section" style="display: none; margin-top: 1.25rem; border-top: 1px solid var(--card-border); padding-top: 1.25rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span id="org-progress-text" style="font-weight: 600; color: var(--text-primary);">正在整理... 0 / 0</span>
+                        <span id="org-progress-percent" style="font-weight: 700; color: #10b981;">0%</span>
+                    </div>
+                    <div style="width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 0.6rem;">
+                        <div id="org-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #3b82f6); transition: width 0.25s;"></div>
+                    </div>
+                    <p id="org-current-file" style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.85rem;">準備中...</p>
+                    <button class="back-btn" id="btn-org-stop" style="width: 100%; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">
+                        <i class="fa-solid fa-stop"></i> 中止整理
+                    </button>
+                </div>
+
+                <!-- 完成結果區 -->
+                <div id="org-complete-section" style="display: none; margin-top: 1.25rem; border-top: 1px solid var(--card-border); padding-top: 1.25rem; text-align: center;">
+                    <i class="fa-solid fa-circle-check" style="font-size: 2.5rem; color: #10b981; margin-bottom: 0.5rem;"></i>
+                    <h3 style="margin: 0 0 0.4rem 0; color: var(--text-primary);">照片分類整理完成！</h3>
+                    <p id="org-complete-desc" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0;"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 錯誤通知 -->
+    <div class="error-toast" id="error-toast">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="error-msg">發生錯誤</span>
+    </div>
+
+    <script>
+        // --- 狀態變數 ---
+        let selectedFormat = 'jpg';
+        let selectedMode = 'preview';
+        let isConverting = false;
+        let progressTimer = null;
+        let scannedDir = '';
+        let hasScanned = false;
+        
+        // 混合模式狀態
+        let currentSystemMode = 'local';
+        let webSelectedFiles = [];
+        let currentTaskId = '';
+
+        // --- DOM 元素 ---
+        const setupPanel = document.getElementById('setup-panel');
+        const runningPanel = document.getElementById('running-panel');
+        const resultPanel = document.getElementById('result-panel');
+        
+        const sourceDirInput = document.getElementById('source-dir');
+        const destDirInput = document.getElementById('dest-dir');
+        const btnChooseSource = document.getElementById('btn-choose-source');
+        const btnChooseDest = document.getElementById('btn-choose-dest');
+        const btnScan = document.getElementById('btn-scan');
+        const btnStart = document.getElementById('btn-start');
+        const btnStop = document.getElementById('btn-stop');
+        const btnBack = document.getElementById('btn-back');
+        const btnDownloadZip = document.getElementById('btn-download-zip');
+        
+        const scanResultPanel = document.getElementById('scan-result-panel');
+        const scanTitle = document.getElementById('scan-title');
+        const scanDetails = document.getElementById('scan-details');
+        
+        // 進度顯示元素
+        const lblPercent = document.getElementById('lbl-percent');
+        const barFill = document.getElementById('bar-fill');
+        const lblSuccess = document.getElementById('lbl-success');
+        const lblFail = document.getElementById('lbl-fail');
+        const lblSaved = document.getElementById('lbl-saved');
+        const lblCurrentFile = document.getElementById('lbl-current-file');
+        
+        // 報告顯示元素
+        const lblReportDesc = document.getElementById('lbl-report-desc');
+        const lblReportSuccess = document.getElementById('lbl-report-success');
+        const lblReportSaved = document.getElementById('lbl-report-saved');
+        const lblReportTime = document.getElementById('lbl-report-time');
+        const lblReportSpeed = document.getElementById('lbl-report-speed');
+
+        function switchSystemMode(mode) {
+            if (isConverting) return;
+            currentSystemMode = mode;
+            
+            const btnLocal = document.getElementById('mode-tab-local');
+            const btnWeb = document.getElementById('mode-tab-web');
+            const localFields = document.getElementById('local-mode-fields');
+            const webFields = document.getElementById('web-mode-fields');
+            
+            if (mode === 'local') {
+                btnLocal.classList.add('active');
+                btnWeb.classList.remove('active');
+                localFields.style.display = 'block';
+                webFields.style.display = 'none';
+                hasScanned = false;
+                btnStart.disabled = true;
+            } else {
+                btnLocal.classList.remove('active');
+                btnWeb.classList.add('active');
+                localFields.style.display = 'none';
+                webFields.style.display = 'block';
+                hasScanned = webSelectedFiles.length > 0;
+                btnStart.disabled = webSelectedFiles.length === 0;
+            }
+        }
+
+        function selectFormat(format) {
+            if (isConverting) return;
+            selectedFormat = format;
+            document.getElementById('format-jpg').classList.toggle('selected', format === 'jpg');
+            document.getElementById('format-heif').classList.toggle('selected', format === 'heif');
+        }
+
+
+        function showToast(msg) {
+            const toast = document.getElementById('error-toast');
+            document.getElementById('error-msg').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        // --- API 通訊邏輯 ---
+
+        // 0. 選擇資料夾 API 綁定
+        btnChooseSource.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/choose_directory', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'ngrok-skip-browser-warning': 'true'
+                    },
+                    body: JSON.stringify({ title: "選擇 RAW 檔來源資料夾" })
+                });
+                const data = await response.json();
+                if (data.success && data.path) {
+                    sourceDirInput.value = data.path;
+                    // 自動掃描
+                    hasScanned = false;
+                    btnScan.click();
+                } else if (!data.success && data.message !== "使用者取消選取") {
+                    showToast(data.message || "無法開啟選取器，請手動輸入本機路徑。");
+                }
+            } catch (err) {
+                showToast("選取器未響應，請直接手動輸入本機絕對路徑。");
+            }
+        });
+
+        btnChooseDest.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/choose_directory', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'ngrok-skip-browser-warning': 'true'
+                    },
+                    body: JSON.stringify({ title: "選擇轉檔輸出資料夾" })
+                });
+                const data = await response.json();
+                if (data.success && data.path) {
+                    destDirInput.value = data.path;
+                } else if (!data.success && data.message !== "使用者取消選取") {
+                    showToast(data.message || "無法開啟選取器，請手動輸入本機路徑。");
+                }
+            } catch (err) {
+                showToast("選取器未響應，請直接手動輸入本機絕對路徑。");
+            }
+        });
+
+        // 1. 掃描資料夾
+        btnScan.addEventListener('click', async () => {
+            const sourceDir = sourceDirInput.value.trim();
+            
+            btnScan.innerHTML = '<i class="fa-solid fa-arrows-spin fa-spin"></i> 掃描中...';
+            btnScan.disabled = true;
+            
+            // 顯示骨架屏，隱藏舊面板
+            scanResultPanel.style.display = 'none';
+            document.getElementById('scan-skeleton').style.display = 'flex';
+
+            try {
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'ngrok-skip-browser-warning': 'true'
+                    },
+                    body: JSON.stringify({ source_dir: sourceDir })
+                });
+                
+                const data = await response.json();
+                
+                // 隱藏骨架屏
+                document.getElementById('scan-skeleton').style.display = 'none';
+                
+                if (data.success) {
+                    scannedDir = data.source_dir;
+                    hasScanned = true;
+                    scanResultPanel.style.display = 'flex';
+                    scanTitle.innerText = `掃描成功！資料夾：${data.source_dir.split('/').pop()}`;
+                    
+                    // 執行數字滾動遞增動畫
+                    const totalFiles = data.total_files;
+                    const sizeVal = parseFloat(data.total_size_formatted) || 0;
+                    const sizeUnit = data.total_size_formatted.replace(/[0-9.]/g, '').trim() || 'MB';
+                    
+                    let startTimestamp = null;
+                    const duration = 800; // 0.8秒動畫
+                    const step = (timestamp) => {
+                        if (!startTimestamp) startTimestamp = timestamp;
+                        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                        const easeValue = progress * (2 - progress); // easeOut
+                        const curFiles = Math.floor(easeValue * totalFiles);
+                        const curSize = (easeValue * sizeVal).toFixed(1);
+                        scanDetails.innerText = `找到 ${curFiles} 個 RAW 檔案，共計 ${curSize} ${sizeUnit}`;
+                        if (progress < 1) {
+                            window.requestAnimationFrame(step);
+                        } else {
+                            scanDetails.innerText = `找到 ${totalFiles} 個 RAW 檔案，共計 ${data.total_size_formatted}`;
+                        }
+                    };
+                    window.requestAnimationFrame(step);
+                    
+                    if (data.total_files === 0) {
+                        scanResultPanel.style.background = 'rgba(239, 68, 68, 0.05)';
+                        scanResultPanel.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                        scanResultPanel.querySelector('i').className = 'fa-solid fa-circle-exclamation';
+                        scanResultPanel.querySelector('i').style.color = 'var(--danger-color)';
+                        btnStart.disabled = true;
+                    } else {
+                        scanResultPanel.style.background = 'rgba(16, 185, 129, 0.05)';
+                        scanResultPanel.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                        scanResultPanel.querySelector('i').className = 'fa-solid fa-circle-check';
+                        scanResultPanel.querySelector('i').style.color = 'var(--accent-secondary)';
+                        btnStart.disabled = false;
+                    }
+                } else {
+                    showToast(data.message);
+                    scanResultPanel.style.display = 'none';
+                    hasScanned = false;
+                }
+            } catch (err) {
+                showToast("掃描過程發生網路連線問題！");
+            } finally {
+                btnScan.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> 掃描照片';
+                btnScan.disabled = false;
+            }
+        });
+
+        // 進階選項容器點擊聯動
+        document.getElementById('rename-container').addEventListener('click', () => {
+            const chk = document.getElementById('rename-time');
+            chk.checked = !chk.checked;
+        });
+
+        // 2. 開始轉檔
+        btnStart.addEventListener('click', async () => {
+            // 🔑 關鍵判斷：根據模式分流
+            if (currentSystemMode === 'web') {
+                startWebUploadAndConvert();
+                return;
+            }
+
+            const sourceDir = sourceDirInput.value.trim();
+            const destDir = destDirInput.value.trim();
+
+            if (!hasScanned) {
+                // 如果使用者還沒按過掃描，自動先進行掃描
+                btnScan.click();
+                return;
+            }
+
+            const renameTime = document.getElementById('rename-time').checked;
+
+            try {
+                const response = await fetch('/api/start', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'ngrok-skip-browser-warning': 'true'
+                    },
+                    body: JSON.stringify({
+                        source_dir: scannedDir,
+                        dest_dir: destDir,
+                        output_format: selectedFormat,
+                        mode: selectedMode,
+                        quality: 85,
+                        use_time_prefix: renameTime
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    isConverting = true;
+                    // 啟用流光發光邊框 glowing 效果
+                    document.querySelectorAll('.main-card').forEach(el => el.classList.add('glowing'));
+                    // 切換面板
+                    setupPanel.style.display = 'none';
+                    runningPanel.style.display = 'block';
+                    
+                    // 開始輪詢進度
+                    progressTimer = setInterval(pollProgress, 500);
+                } else {
+                    showToast(data.message);
+                }
+            } catch (err) {
+                showToast("無法發送轉檔指令給本地後端。");
+            }
+        });
+
+        // 3. 停止轉檔
+        btnStop.addEventListener('click', async () => {
+            btnStop.disabled = true;
+            btnStop.innerHTML = '<i class="fa-solid fa-arrows-spin fa-spin"></i> 正在停止...';
+            try {
+                const response = await fetch('/api/stop', { 
+                    method: 'POST',
+                    headers: { 'ngrok-skip-browser-warning': 'true' }
+                });
+                const data = await response.json();
+                if (!data.success) {
+                    showToast(data.message);
+                }
+            } catch (err) {
+                showToast("終止任務失敗。");
+            }
+        });
+
+        // 4. 輪詢進度
+        async function pollProgress() {
+            try {
+                const progressUrl = currentTaskId ? `/api/progress?task_id=${currentTaskId}` : '/api/progress?task_id=local';
+                const response = await fetch(progressUrl, {
+                    headers: { 'ngrok-skip-browser-warning': 'true' }
+                });
+                const data = await response.json();
+                
+                // 更新進度條
+                const total = data.total_files;
+                const current = data.current_index;
+                const percent = total > 0 ? Math.round((current / total) * 100) : 0;
+                
+                lblPercent.innerText = `${percent}%`;
+                barFill.style.width = `${percent}%`;
+                
+                lblSuccess.innerText = data.success_count;
+                lblFail.innerText = data.fail_count;
+                lblSaved.innerText = data.saved_space_formatted;
+                lblCurrentFile.innerText = data.current_file || "等待中...";
+                
+                // --- 預估剩餘時間 (ETR) & 預估完成時間 (ETC) 計算 ---
+                const processed = data.success_count + data.fail_count;
+                const lblTimeRemaining = document.getElementById('lbl-time-remaining');
+                const lblTimeCompletion = document.getElementById('lbl-time-completion');
+                
+                if (processed > 0 && total > 0 && percent < 100) {
+                    const elapsed = data.elapsed_time; // 秒
+                    const avgTimePerPhoto = elapsed / processed;
+                    const remainingPhotos = total - processed;
+                    const etrSeconds = Math.round(remainingPhotos * avgTimePerPhoto);
+                    
+                    // 1. 格式化剩餘時間 (如 "1 分 30 秒" 或 "25 秒")
+                    let etrStr = "";
+                    if (etrSeconds >= 60) {
+                        const mins = Math.floor(etrSeconds / 60);
+                        const secs = etrSeconds % 60;
+                        etrStr = `${mins} 分 ${secs} 秒`;
+                    } else {
+                        etrStr = `${etrSeconds} 秒`;
+                    }
+                    lblTimeRemaining.innerText = etrStr;
+                    
+                    // 2. 計算完成時間 (ETC) = 目前時間 + 剩餘時間秒數
+                    const now = new Date();
+                    const etcTime = new Date(now.getTime() + etrSeconds * 1000);
+                    
+                    // 格式化為 HH:MM:SS
+                    const pad = (n) => String(n).padStart(2, '0');
+                    const etcStr = `${pad(etcTime.getHours())}:${pad(etcTime.getMinutes())}:${pad(etcTime.getSeconds())}`;
+                    lblTimeCompletion.innerText = etcStr;
+                } else if (percent === 100) {
+                    if (lblTimeRemaining) lblTimeRemaining.innerText = "已完成";
+                    if (lblTimeCompletion) lblTimeCompletion.innerText = "已完成";
+                } else {
+                    if (lblTimeRemaining) lblTimeRemaining.innerText = "計算中...";
+                    if (lblTimeCompletion) lblTimeCompletion.innerText = "計算中...";
+                }
+                
+                if (!data.is_running) {
+                    // 結束輪詢
+                    clearInterval(progressTimer);
+                    isConverting = false;
+                    
+                    // 移除流光發光效果
+                    document.querySelectorAll('.main-card').forEach(el => el.classList.remove('glowing'));
+                    
+                    // 轉換完成，顯示結果結算面板
+                    lblReportSuccess.innerText = `${data.success_count} 張`;
+                    lblReportSaved.innerText = data.saved_space_formatted;
+                    lblReportTime.innerText = `${data.elapsed_time} 秒`;
+                    
+                    const avgSpeed = data.success_count > 0 ? (data.elapsed_time / data.success_count).toFixed(2) : '0.0';
+                    lblReportSpeed.innerText = `${avgSpeed} 秒/張`;
+                    
+                    // 處理錯誤訊息區塊
+                    const errBox = document.getElementById('report-error-box');
+                    const lblReportError = document.getElementById('lbl-report-error');
+                    const reportTitle = document.querySelector('.report-title');
+                    const reportIcon = document.querySelector('.report-icon');
+                    
+                    if (data.error_message || data.fail_count > 0) {
+                        errBox.style.display = 'block';
+                        lblReportError.innerText = data.error_message || `有 ${data.fail_count} 張照片轉換失敗。`;
+                        
+                        if (data.success_count === 0) {
+                            reportTitle.innerText = "照片批次轉換失敗！";
+                            reportIcon.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color: #ef4444; font-size: 4rem;"></i>';
+                            lblReportDesc.innerText = `轉換過程中發生錯誤，請檢查下方錯誤日誌進行排查。`;
+                            btnDownloadZip.style.display = 'none';
+                        } else {
+                            reportTitle.innerText = "照片批次轉換完成 (部分失敗)！";
+                            reportIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b; font-size: 4rem;"></i>';
+                            if (currentSystemMode === 'web') {
+                                lblReportDesc.innerText = `部分照片轉檔成功並已包裝完畢，您可以下載成功的照片 ZIP，並對照下方錯誤日誌進行排查。`;
+                                btnDownloadZip.style.display = 'flex';
+                            } else {
+                                const targetDirName = destDirInput.value.trim() || 'converted_images';
+                                lblReportDesc.innerText = `部分照片成功保存在來源目錄下的「${targetDirName}」中，失敗的部分請對照下方錯誤日誌進行排查。`;
+                                btnDownloadZip.style.display = 'none';
+                            }
+                        }
+                    } else {
+                        errBox.style.display = 'none';
+                        reportTitle.innerText = "照片批次轉換成功！";
+                        reportIcon.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 4rem;"></i>';
+                        
+                        if (currentSystemMode === 'web') {
+                            lblReportDesc.innerText = `所有已轉檔的照片已成功包裝完畢，請點選下方按鈕一鍵下載打包的 ZIP 壓縮檔至您的電腦！`;
+                            btnDownloadZip.style.display = 'flex';
+                        } else {
+                            const targetDirName = destDirInput.value.trim() || 'converted_images';
+                            lblReportDesc.innerText = `所有已轉檔的照片已成功保存在來源目錄下的「${targetDirName}」資料夾中，且原始拍攝時間與 GPS 地點已完美保留。`;
+                            btnDownloadZip.style.display = 'none';
+                        }
+                    }
+                    
+                    runningPanel.style.display = 'none';
+                    resultPanel.style.display = 'block';
+                    btnStop.disabled = false;
+                    btnStop.innerHTML = '<i class="fa-solid fa-circle-stop"></i> 停止轉檔任務';
+                    
+                    // 轉檔成功且張數大於 0 時，噴射彩帶煙火！
+                    if (data.success_count > 0) {
+                        startConfetti();
+                    }
+                }
+            } catch (err) {
+                console.error("輪詢進度出錯", err);
+            }
+        }
+
+        // 5. 返回設定面板
+        btnBack.addEventListener('click', () => {
+            resultPanel.style.display = 'none';
+            setupPanel.style.display = 'block';
+            
+            if (currentSystemMode === 'web') {
+                webSelectedFiles = [];
+                document.getElementById('web-file-input').value = '';
+                document.getElementById('web-selected-info').style.display = 'none';
+                btnDownloadZip.style.display = 'none';
+                btnStart.disabled = true;
+                hasScanned = false;
+            } else {
+                hasScanned = false;
+                scanResultPanel.style.display = 'none';
+                sourceDirInput.value = '';
+                destDirInput.value = '';
+            }
+        });
+
+        // --- 6. 拖曳路徑優化支援 ---
+        function setupDragAndDropPath(inputId) {
+            const input = document.getElementById(inputId);
+            
+            // 監聽 dragover 事件，提供視覺提示
+            input.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                input.style.borderColor = 'var(--accent-primary)';
+                input.style.boxShadow = '0 0 10px rgba(59, 130, 246, 0.4)';
+            });
+            
+            input.addEventListener('dragleave', () => {
+                input.style.borderColor = 'var(--card-border)';
+                input.style.boxShadow = 'none';
+            });
+            
+            input.addEventListener('drop', (e) => {
+                e.preventDefault();
+                input.style.borderColor = 'var(--card-border)';
+                input.style.boxShadow = 'none';
+                
+                let path = "";
+                
+                // 1. 優先嘗試從 dataTransfer.files 獲取本地 path 屬性 (部分桌面端瀏覽器支援)
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.path) {
+                        path = file.path;
+                    }
+                }
+                
+                // 2. 嘗試從 text/plain 中讀取 (Linux Chrome 拖入檔案通常會填入 file:// URL)
+                if (!path) {
+                    const textData = e.dataTransfer.getData('text/plain');
+                    if (textData && textData.startsWith('file://')) {
+                        path = textData;
+                    }
+                }
+                
+                // 3. 解析與優化路徑
+                if (path) {
+                    if (path.startsWith('file://')) {
+                        path = path.replace(/^file:\/\/(localhost)?/, '');
+                    }
+                    path = decodeURIComponent(path);
+                    
+                    input.value = path;
+                    
+                    // 若是來源資料夾，自動觸發掃描
+                    if (inputId === 'source-dir') {
+                        hasScanned = false;
+                        btnScan.click();
+                    }
+                }
+            });
+            
+            // 雙重保險：監聽輸入框的 input 事件，若是直接貼上或由瀏覽器自動填入的 file:// 路徑
+            input.addEventListener('input', () => {
+                let val = input.value.trim();
+                if (val.startsWith('file://')) {
+                    val = val.replace(/^file:\/\/(localhost)?/, '');
+                    val = decodeURIComponent(val);
+                    input.value = val;
+                    
+                    if (inputId === 'source-dir') {
+                        hasScanned = false;
+                        btnScan.click();
+                    }
+                }
+            });
+        }
+
+        // --- Confetti 彩帶煙火與 Cliff 徽章金光閃爍功能 ---
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            // 當視窗縮放時更新畫布大小
+            const resizeHandler = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+            window.addEventListener('resize', resizeHandler, { passive: true });
+
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#ef4444'];
+            const particles = [];
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * -canvas.height - 20; // 從頂部外隨機高度掉落
+                    this.size = Math.random() * 8 + 6;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.speedY = Math.random() * 3 + 2.5; // 下落速度
+                    this.speedX = Math.random() * 2 - 1; // 風阻擺動
+                    this.rotation = Math.random() * 360;
+                    this.rotationSpeed = Math.random() * 4 - 2;
+                    this.opacity = 1;
+                    this.fadeSpeed = Math.random() * 0.006 + 0.004;
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.rotation += this.rotationSpeed;
+                    
+                    // 掉落到 60% 高度以下開始淡出
+                    if (this.y > canvas.height * 0.6) {
+                        this.opacity -= this.fadeSpeed;
+                    }
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate((this.rotation * Math.PI) / 180);
+                    ctx.globalAlpha = Math.max(0, this.opacity);
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+                    ctx.restore();
+                }
+            }
+
+            // 初始化 150 顆彩帶
+            for (let i = 0; i < 150; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                let active = false;
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.update();
+                    p.draw();
+                    if (p.opacity > 0 && p.y < canvas.height) {
+                        active = true;
+                    }
+                }
+
+                if (active) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    window.removeEventListener('resize', resizeHandler);
+                }
+            }
+
+            animate();
+            
+            // 觸發 Cliff 徽章與 Logo 金光閃爍
+            const badge = document.getElementById('designer-badge');
+            const logo = document.querySelector('.logo-area');
+            if (badge) badge.classList.add('sparkling');
+            if (logo) logo.classList.add('sparkling');
+            
+            // 5 秒後恢復優雅
+            setTimeout(() => {
+                if (badge) badge.classList.remove('sparkling');
+                if (logo) logo.classList.remove('sparkling');
+            }, 5500);
+        }
+
+        // --- 網頁上傳模式的檔案上傳與拖曳處理 ---
+        const dropzone = document.getElementById('upload-dropzone');
+        const webFileInput = document.getElementById('web-file-input');
+        const webSelectedInfo = document.getElementById('web-selected-info');
+        const lblWebFilesCount = document.getElementById('lbl-web-files-count');
+        
+        if (dropzone && webFileInput) {
+            dropzone.addEventListener('click', () => webFileInput.click());
+            
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.style.borderColor = 'var(--accent-secondary)';
+                dropzone.style.background = 'rgba(59, 130, 246, 0.1)';
+            });
+            
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.style.borderColor = 'rgba(59, 130, 246, 0.3)';
+                dropzone.style.background = 'rgba(15, 19, 26, 0.2)';
+            });
+            
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.style.borderColor = 'rgba(59, 130, 246, 0.3)';
+                dropzone.style.background = 'rgba(15, 19, 26, 0.2)';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleWebFilesSelected(e.dataTransfer.files);
+                }
+            });
+            
+            webFileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleWebFilesSelected(e.target.files);
+                }
+            });
+        }
+        
+        function handleWebFilesSelected(files) {
+            webSelectedFiles = Array.from(files).filter(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                const validExts = ['nef', 'cr2', 'cr3', 'arw', 'dng', 'orf', 'raf', 'rw2', 'pef', 'sr2'];
+                return validExts.includes(ext);
+            });
+            
+            if (webSelectedFiles.length > 0) {
+                let totalSize = 0;
+                webSelectedFiles.forEach(f => totalSize += f.size);
+                const sizeMB = (totalSize / (1024 * 1024)).toFixed(1);
+                
+                lblWebFilesCount.innerText = `已選擇 ${webSelectedFiles.length} 個檔案，共計 ${sizeMB} MB`;
+                webSelectedInfo.style.display = 'flex';
+                hasScanned = true;
+                btnStart.disabled = false;
+            } else {
+                webSelectedInfo.style.display = 'none';
+                hasScanned = false;
+                btnStart.disabled = true;
+                showToast("未偵測到支援的 RAW 檔案。");
+            }
+        }
+
+        async function startWebUploadAndConvert() {
+            if (webSelectedFiles.length === 0) {
+                showToast("請先選擇或拖曳 RAW 照片檔案！");
+                return;
+            }
+
+            const renameTime = document.getElementById('rename-time').checked;
+            
+            const formData = new FormData();
+            webSelectedFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            isConverting = true;
+            document.querySelectorAll('.main-card').forEach(el => el.classList.add('glowing'));
+            setupPanel.style.display = 'none';
+            runningPanel.style.display = 'block';
+            
+            lblPercent.innerText = '0%';
+            barFill.style.width = '0%';
+            lblSuccess.innerText = '0';
+            lblFail.innerText = '0';
+            lblSaved.innerText = '0.0 MB';
+            lblCurrentFile.innerText = '上傳照片檔案中...';
+            
+            const lblTimeRemaining = document.getElementById('lbl-time-remaining');
+            const lblTimeCompletion = document.getElementById('lbl-time-completion');
+            if (lblTimeRemaining) lblTimeRemaining.innerText = "上傳中...";
+            if (lblTimeCompletion) lblTimeCompletion.innerText = "上傳中...";
+
+            const xhr = new XMLHttpRequest();
+            const uploadUrl = `/api/upload?output_format=${selectedFormat}&mode=${selectedMode}&quality=85&use_time_prefix=${renameTime}`;
+            
+            xhr.open('POST', uploadUrl, true);
+            
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const percentComplete = Math.round((e.loaded / e.total) * 100);
+                    lblPercent.innerText = `${percentComplete}%`;
+                    barFill.style.width = `${percentComplete}%`;
+                    lblCurrentFile.innerText = `正在上傳：${percentComplete}% (${(e.loaded / (1024 * 1024)).toFixed(1)}MB / ${(e.total / (1024 * 1024)).toFixed(1)}MB)`;
+                }
+            });
+
+            xhr.addEventListener('load', () => {
+                if (xhr.status === 200) {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        if (data.success) {
+                            currentTaskId = data.task_id;
+                            lblPercent.innerText = '0%';
+                            barFill.style.width = '0%';
+                            lblCurrentFile.innerText = '上傳成功，開始轉換照片...';
+                            
+                            progressTimer = setInterval(pollProgress, 500);
+                        } else {
+                            showToast(data.message || "上傳失敗。");
+                            resetUI();
+                        }
+                    } catch (err) {
+                        showToast("解析上傳回傳結果失敗。");
+                        resetUI();
+                    }
+                } else {
+                    showToast(`伺服器連線錯誤：代碼 ${xhr.status}`);
+                    resetUI();
+                }
+            });
+
+            xhr.addEventListener('error', () => {
+                showToast("上傳照片過程中斷，請檢查網路連線。");
+                resetUI();
+            });
+
+            xhr.send(formData);
+        }
+        
+        function resetUI() {
+            isConverting = false;
+            clearInterval(progressTimer);
+            document.querySelectorAll('.main-card').forEach(el => el.classList.remove('glowing'));
+            setupPanel.style.display = 'block';
+            runningPanel.style.display = 'none';
+        }
+
+        // 下載 ZIP 按鈕監聽器
+        if (btnDownloadZip) {
+            btnDownloadZip.addEventListener('click', () => {
+                if (currentTaskId) {
+                    window.location.href = `/api/download_zip?task_id=${currentTaskId}`;
+                }
+            });
+        }
+
+        // --- 外網自動切換與初始化拖曳支援 ---
+        const host = window.location.hostname;
+        if (host !== 'localhost' && host !== '127.0.0.1' && !host.startsWith('192.168.')) {
+            switchSystemMode('web');
+        } else {
+            switchSystemMode('local');
+        }
+
+        setupDragAndDropPath('source-dir');
+        setupDragAndDropPath('dest-dir');
+        setupDragAndDropPath('org-source-dir');
+        setupDragAndDropPath('org-dest-dir');
+
+        // --- 主功能分頁切換與照片地點分類邏輯 ---
+        let orgPlannedGroups = [];
+        let orgPollTimer = null;
+
+        function switchAppFeature(feature) {
+            const rawView = document.getElementById('feature-raw-view');
+            const orgView = document.getElementById('feature-organizer-view');
+            const tabRaw = document.getElementById('feature-tab-raw');
+            const tabOrg = document.getElementById('feature-tab-organizer');
+
+            if (feature === 'organizer') {
+                rawView.style.display = 'none';
+                orgView.style.display = 'block';
+                tabRaw.style.background = 'transparent';
+                tabRaw.style.color = 'var(--text-secondary)';
+                tabOrg.style.background = 'linear-gradient(135deg, #10b981, #3b82f6)';
+                tabOrg.style.color = '#fff';
+            } else {
+                rawView.style.display = 'block';
+                orgView.style.display = 'none';
+                tabOrg.style.background = 'transparent';
+                tabOrg.style.color = 'var(--text-secondary)';
+                tabRaw.style.background = 'var(--accent-primary)';
+                tabRaw.style.color = '#fff';
+            }
+        }
+
+        async function orgChooseDirectory(targetInputId, title) {
+            try {
+                const res = await fetch('/api/choose_directory', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title })
+                });
+                const data = await res.json();
+                if (data.success && data.path) {
+                    document.getElementById(targetInputId).value = data.path;
+                }
+            } catch (e) {
+                showError('無法開啟資料夾選取視窗');
+            }
+        }
+
+        document.getElementById('btn-org-choose-source').addEventListener('click', () => {
+            orgChooseDirectory('org-source-dir', '選擇 iPhone 月份照片來源資料夾');
+        });
+        document.getElementById('btn-org-choose-dest').addEventListener('click', () => {
+            orgChooseDirectory('org-dest-dir', '選擇整理後輸出資料夾');
+        });
+
+        function renderOrgGroups(groups) {
+            const listEl = document.getElementById('org-groups-list');
+            listEl.innerHTML = '';
+            groups.forEach((g, idx) => {
+                const icon = g.kind === 'location'
+                    ? '<i class="fa-solid fa-location-dot" style="color:#10b981;"></i>'
+                    : g.kind === 'other'
+                        ? '<i class="fa-regular fa-images" style="color:#f59e0b;"></i>'
+                        : '<i class="fa-regular fa-file-lines" style="color:#94a3b8;"></i>';
+                const dateBadge = g.date_start
+                    ? (g.date_start === g.date_end ? g.date_start : `${g.date_start} ~ ${g.date_end}`)
+                    : g.place_name;
+
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:rgba(15,19,26,0.55); border:1px solid var(--card-border);';
+                row.innerHTML = `
+                    <div style="font-size:1.1rem; width:24px; text-align:center;">${icon}</div>
+                    <div style="flex:0 0 auto; min-width:145px;">
+                        <div style="font-size:0.78rem; color:var(--text-secondary);">${dateBadge}</div>
+                        <div style="font-size:0.85rem; font-weight:600; color:var(--text-primary);">${g.count} 個檔案</div>
+                    </div>
+                    <input type="text" data-org-idx="${idx}" value="${g.folder_name.replace(/"/g, '&quot;')}" style="flex:1; min-width:0; padding:8px 10px; border-radius:8px; border:1px solid rgba(59,130,246,0.35); background:rgba(15,19,26,0.85); color:var(--text-primary); font-size:0.9rem;">
+                `;
+                row.querySelector('input').addEventListener('input', (ev) => {
+                    orgPlannedGroups[idx].folder_name = ev.target.value;
+                });
+                listEl.appendChild(row);
+            });
+        }
+
+        document.getElementById('btn-org-scan').addEventListener('click', async () => {
+            const sourceDir = document.getElementById('org-source-dir').value.trim();
+            const destDir = document.getElementById('org-dest-dir').value.trim();
+            const distanceM = parseFloat(document.getElementById('org-distance').value) || 1000;
+            const minPhotos = parseInt(document.getElementById('org-min-photos').value, 10) || 3;
+
+            if (!sourceDir) {
+                showError('請先選擇或輸入來源資料夾路徑');
+                return;
+            }
+
+            const btn = document.getElementById('btn-org-scan');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 正在讀取 EXIF 與查詢地點中...';
+            document.getElementById('org-complete-section').style.display = 'none';
+
+            try {
+                const res = await fetch('/api/organizer/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        source_dir: sourceDir,
+                        dest_dir: destDir,
+                        distance_m: distanceM,
+                        min_photos: minPhotos
+                    })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    showError(data.message || '掃描失敗');
+                    return;
+                }
+
+                if (!destDir && data.dest_dir) {
+                    document.getElementById('org-dest-dir').value = data.dest_dir;
+                }
+
+                orgPlannedGroups = data.groups || [];
+                document.getElementById('org-summary-title').textContent = `共掃描 ${data.total_files} 個檔案`;
+                document.getElementById('org-summary-desc').textContent =
+                    `分出 ${data.location_group_count} 個地點資料夾 ｜ 其他/零散 ${data.other_count} 個 ｜ 非照片檔案 ${data.non_photo_count} 個`;
+
+                renderOrgGroups(orgPlannedGroups);
+                document.getElementById('org-preview-section').style.display = orgPlannedGroups.length ? 'block' : 'none';
+                if (!orgPlannedGroups.length) {
+                    showError('此資料夾內沒有找到任何檔案');
+                }
+            } catch (e) {
+                showError('掃描分析過程發生錯誤');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-magnifying-glass-location"></i> 掃描分析並預覽分類';
+            }
+        });
+
+        document.getElementById('btn-org-execute').addEventListener('click', async () => {
+            const destDir = document.getElementById('org-dest-dir').value.trim();
+            const operation = document.getElementById('org-operation').value;
+            if (!orgPlannedGroups.length) {
+                showError('請先進行掃描分析');
+                return;
+            }
+            if (!destDir) {
+                showError('請指定輸出資料夾路徑');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/organizer/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dest_dir: destDir,
+                        operation: operation,
+                        groups: orgPlannedGroups
+                    })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    showError(data.message || '啟動整理失敗');
+                    return;
+                }
+
+                document.getElementById('org-progress-section').style.display = 'block';
+                document.getElementById('org-complete-section').style.display = 'none';
+                document.getElementById('btn-org-execute').disabled = true;
+
+                if (orgPollTimer) clearInterval(orgPollTimer);
+                orgPollTimer = setInterval(async () => {
+                    try {
+                        const pRes = await fetch('/api/organizer/progress');
+                        const p = await pRes.json();
+                        const pct = p.total_files > 0 ? Math.round((p.current_index / p.total_files) * 100) : 0;
+                        document.getElementById('org-progress-bar').style.width = `${pct}%`;
+                        document.getElementById('org-progress-percent').textContent = `${pct}%`;
+                        document.getElementById('org-progress-text').textContent = `正在整理... ${p.current_index} / ${p.total_files}`;
+                        document.getElementById('org-current-file').textContent = p.current_file ? `目前檔案：${p.current_file}` : '處理中...';
+
+                        if (!p.is_running) {
+                            clearInterval(orgPollTimer);
+                            orgPollTimer = null;
+                            document.getElementById('btn-org-execute').disabled = false;
+                            document.getElementById('org-progress-section').style.display = 'none';
+                            if (p.error_message) {
+                                showError(p.error_message);
+                            } else {
+                                document.getElementById('org-complete-section').style.display = 'block';
+                                document.getElementById('org-complete-desc').textContent =
+                                    `成功整理 ${p.success_count} 個檔案（失敗 ${p.fail_count} 個），耗時 ${p.elapsed_time} 秒，輸出至：${p.dest_dir}`;
+                            }
+                        }
+                    } catch (err) {
+                        // 忽略單次輪詢失敗
+                    }
+                }, 400);
+            } catch (e) {
+                showError('無法啟動整理任務');
+            }
+        });
+
+        document.getElementById('btn-org-stop').addEventListener('click', async () => {
+            await fetch('/api/organizer/stop', { method: 'POST' });
+        });
+    </script>
+    
+    <!-- Cliff 客製徽章 -->
+    <div class="cliff-badge" id="designer-badge">
+        <i class="fa-solid fa-crown"></i>
+        <span>Designed by <span class="designer-name">Cliff</span></span>
+    </div>
+    
+    <!-- 轉檔成功慶祝 Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+</body>
+</html>

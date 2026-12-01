@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Runtime & logs
+*.log
+ngrok
+
+# Working / temporary media folders & test samples
+converted_images/
+web_uploads/
+test/
+test.arw
+
+# Separate sub-repository
+windows_app/
