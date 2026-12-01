@@ -451,6 +451,17 @@ class WebRequestHandler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+        elif route == '/vercel_organizer.js':
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/javascript; charset=utf-8')
+            self.end_headers()
+            try:
+                js_path = Path(__file__).parent / 'vercel_organizer.js'
+                with open(js_path, 'rb') as f:
+                    self.wfile.write(f.read())
+            except Exception:
+                pass
+
         elif route == '/api/progress':
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')

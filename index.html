@@ -11,6 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 純瀏覽器端 EXIF 解析與 ZIP 打包支援 (供 Vercel 靜態部署使用) -->
+    <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="/vercel_organizer.js"></script>
     
     <style>
         :root {
@@ -1010,6 +1014,10 @@
                     </div>
                     <h1>照片智慧地點與日期分類</h1>
                     <p class="subtitle">自動依拍攝地點與日期分組、跨日合併，分離截圖零散照與非照片檔</p>
+                    <p id="org-env-badge" style="display: none; margin-top: 6px; font-size: 0.8rem; color: #10b981; font-weight: 600;">
+                        <i class="fa-solid fa-shield-halved"></i> 純瀏覽器端模式（照片免上傳至伺服器，隱私安全）
+                    </p>
+                    <input type="file" id="org-webkit-dir-input" webkitdirectory multiple style="display: none;">
                 </header>
 
                 <div class="form-group">
@@ -1894,6 +1902,44 @@
         // --- 主功能分頁切換與照片地點分類邏輯 ---
         let orgPlannedGroups = [];
         let orgPollTimer = null;
+        let orgIsLocalBackend = true;
+        let orgBrowserSourceHandle = null;
+        let orgBrowserDestHandle = null;
+        let orgBrowserRawEntries = [];
+        let orgBrowserStopRequested = false;
+
+        async function detectExecutionEnvironment() {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 800);
+            try {
+                const res = await fetch('/api/organizer/progress', { signal: controller.signal });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.is_running === 'boolean') {
+                        orgIsLocalBackend = true;
+                        return;
+                    }
+                }
+            } catch (_) {
+                // 無本機 Python 後端，進入 Vercel 純瀏覽器端模式
+            } finally {
+                clearTimeout(timer);
+            }
+
+            orgIsLocalBackend = false;
+            document.getElementById('feature-tab-raw').style.display = 'none';
+            document.getElementById('org-env-badge').style.display = 'block';
+            const opSelect = document.getElementById('org-operation');
+            const moveOpt = opSelect.querySelector('option[value="move"]');
+            if (moveOpt) moveOpt.remove();
+            if (!('showDirectoryPicker' in window)) {
+                document.getElementById('org-dest-dir').placeholder = '此瀏覽器將自動打包成 organized_photos.zip 下載';
+                document.getElementById('btn-org-choose-dest').style.display = 'none';
+            } else {
+                document.getElementById('org-dest-dir').placeholder = '請點擊「瀏覽...」選取本機輸出資料夾';
+            }
+            switchAppFeature('organizer');
+        }
 
         function switchAppFeature(feature) {
             const rawView = document.getElementById('feature-raw-view');
@@ -1919,6 +1965,32 @@
         }
 
         async function orgChooseDirectory(targetInputId, title) {
+            if (!orgIsLocalBackend) {
+                if (targetInputId === 'org-source-dir') {
+                    if ('showDirectoryPicker' in window) {
+                        try {
+                            orgBrowserSourceHandle = await window.showDirectoryPicker({ mode: 'read' });
+                            orgBrowserRawEntries = [];
+                            document.getElementById('org-source-dir').value = `[已選取資料夾] ${orgBrowserSourceHandle.name}`;
+                        } catch (err) {
+                            if (err && err.name !== 'AbortError') showError('無法選取來源資料夾');
+                        }
+                    } else {
+                        document.getElementById('org-webkit-dir-input').click();
+                    }
+                } else {
+                    if ('showDirectoryPicker' in window) {
+                        try {
+                            orgBrowserDestHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                            document.getElementById('org-dest-dir').value = `[已授權輸出] ${orgBrowserDestHandle.name}`;
+                        } catch (err) {
+                            if (err && err.name !== 'AbortError') showError('無法取得輸出資料夾寫入權限');
+                        }
+                    }
+                }
+                return;
+            }
+
             try {
                 const res = await fetch('/api/choose_directory', {
                     method: 'POST',
@@ -1933,6 +2005,20 @@
                 showError('無法開啟資料夾選取視窗');
             }
         }
+
+        document.getElementById('org-webkit-dir-input').addEventListener('change', (ev) => {
+            const files = Array.from(ev.target.files || []);
+            if (!files.length) return;
+            orgBrowserSourceHandle = null;
+            orgBrowserRawEntries = files.map((file) => {
+                const rel = file.webkitRelativePath || file.name;
+                const parts = rel.split('/');
+                parts.pop();
+                return { file, dirKey: parts.join('/') };
+            });
+            const rootName = (files[0].webkitRelativePath || '').split('/')[0] || '已選取資料夾';
+            document.getElementById('org-source-dir').value = `[已選取 ${files.length} 檔] ${rootName}`;
+        });
 
         document.getElementById('btn-org-choose-source').addEventListener('click', () => {
             orgChooseDirectory('org-source-dir', '選擇 iPhone 月份照片來源資料夾');
@@ -1977,7 +2063,11 @@
             const distanceM = parseFloat(document.getElementById('org-distance').value) || 1000;
             const minPhotos = parseInt(document.getElementById('org-min-photos').value, 10) || 3;
 
-            if (!sourceDir) {
+            if (!orgIsLocalBackend && !orgBrowserSourceHandle && !orgBrowserRawEntries.length) {
+                showError('請先點擊「瀏覽...」選取來源資料夾');
+                return;
+            }
+            if (orgIsLocalBackend && !sourceDir) {
                 showError('請先選擇或輸入來源資料夾路徑');
                 return;
             }
@@ -1988,23 +2078,36 @@
             document.getElementById('org-complete-section').style.display = 'none';
 
             try {
-                const res = await fetch('/api/organizer/scan', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        source_dir: sourceDir,
-                        dest_dir: destDir,
-                        distance_m: distanceM,
-                        min_photos: minPhotos
-                    })
-                });
-                const data = await res.json();
+                let data;
+                if (orgIsLocalBackend) {
+                    const res = await fetch('/api/organizer/scan', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            source_dir: sourceDir,
+                            dest_dir: destDir,
+                            distance_m: distanceM,
+                            min_photos: minPhotos
+                        })
+                    });
+                    data = await res.json();
+                } else {
+                    const rawEntries = orgBrowserSourceHandle
+                        ? await VercelPhotoOrganizer.collectFromDirectoryHandle(orgBrowserSourceHandle)
+                        : orgBrowserRawEntries;
+                    data = await VercelPhotoOrganizer.analyzeBrowserFiles(rawEntries, {
+                        distanceM,
+                        minPhotos,
+                        allowNetwork: true
+                    });
+                }
+
                 if (!data.success) {
                     showError(data.message || '掃描失敗');
                     return;
                 }
 
-                if (!destDir && data.dest_dir) {
+                if (orgIsLocalBackend && !destDir && data.dest_dir) {
                     document.getElementById('org-dest-dir').value = data.dest_dir;
                 }
 
@@ -2027,12 +2130,70 @@
         });
 
         document.getElementById('btn-org-execute').addEventListener('click', async () => {
-            const destDir = document.getElementById('org-dest-dir').value.trim();
-            const operation = document.getElementById('org-operation').value;
             if (!orgPlannedGroups.length) {
                 showError('請先進行掃描分析');
                 return;
             }
+
+            if (!orgIsLocalBackend) {
+                if ('showDirectoryPicker' in window && !orgBrowserDestHandle) {
+                    try {
+                        orgBrowserDestHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                        document.getElementById('org-dest-dir').value = `[已授權輸出] ${orgBrowserDestHandle.name}`;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+
+                orgBrowserStopRequested = false;
+                document.getElementById('org-progress-section').style.display = 'block';
+                document.getElementById('org-complete-section').style.display = 'none';
+                document.getElementById('btn-org-execute').disabled = true;
+
+                const t0 = Date.now();
+                const onProgress = ({ total, current, filename }) => {
+                    const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+                    document.getElementById('org-progress-bar').style.width = `${pct}%`;
+                    document.getElementById('org-progress-percent').textContent = `${pct}%`;
+                    document.getElementById('org-progress-text').textContent = `正在整理... ${current} / ${total}`;
+                    document.getElementById('org-current-file').textContent = `目前檔案：${filename}`;
+                };
+
+                try {
+                    const result = orgBrowserDestHandle
+                        ? await VercelPhotoOrganizer.writeGroupsToDirectory(
+                            orgPlannedGroups,
+                            orgBrowserDestHandle,
+                            onProgress,
+                            () => orgBrowserStopRequested
+                        )
+                        : await VercelPhotoOrganizer.exportGroupsAsZip(
+                            orgPlannedGroups,
+                            onProgress,
+                            () => orgBrowserStopRequested
+                        );
+
+                    document.getElementById('org-progress-section').style.display = 'none';
+                    document.getElementById('btn-org-execute').disabled = false;
+                    if (result.stopped) {
+                        showError('整理任務已被使用者手動取消');
+                    } else {
+                        const sec = ((Date.now() - t0) / 1000).toFixed(1);
+                        document.getElementById('org-complete-section').style.display = 'block';
+                        document.getElementById('org-complete-desc').textContent = orgBrowserDestHandle
+                            ? `成功整理 ${result.successCount} 個檔案（失敗 ${result.failCount} 個），耗時 ${sec} 秒，已寫入本機資料夾：${orgBrowserDestHandle.name}`
+                            : `成功整理 ${result.successCount} 個檔案，耗時 ${sec} 秒，已打包下載 organized_photos.zip`;
+                    }
+                } catch (err) {
+                    document.getElementById('org-progress-section').style.display = 'none';
+                    document.getElementById('btn-org-execute').disabled = false;
+                    showError(err.message || '瀏覽器整理過程發生錯誤');
+                }
+                return;
+            }
+
+            const destDir = document.getElementById('org-dest-dir').value.trim();
+            const operation = document.getElementById('org-operation').value;
             if (!destDir) {
                 showError('請指定輸出資料夾路徑');
                 return;
@@ -2092,8 +2253,14 @@
         });
 
         document.getElementById('btn-org-stop').addEventListener('click', async () => {
+            if (!orgIsLocalBackend) {
+                orgBrowserStopRequested = true;
+                return;
+            }
             await fetch('/api/organizer/stop', { method: 'POST' });
         });
+
+        detectExecutionEnvironment();
     </script>
     
     <!-- Cliff 客製徽章 -->
