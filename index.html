@@ -783,9 +783,9 @@
             --card-border: rgba(15, 23, 42, 0.08);
             --text-primary: #111827;
             --text-secondary: #6b7280;
-            --accent-primary: #2563EB;
-            --accent-secondary: #F97316;
-            --accent-glow: rgba(37, 99, 235, 0.22);
+            --accent-primary: #F97316;
+            --accent-secondary: #2563EB;
+            --accent-glow: rgba(249, 115, 22, 0.22);
             --danger-color: #ef4444;
             --danger-glow: rgba(239, 68, 68, 0.2);
             --border-radius: 20px;
@@ -926,16 +926,16 @@
         }
 
         .btn-gradient {
-            background: #2563EB !important;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
+            background: #F97316 !important;
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.28) !important;
             border-radius: 12px !important;
             font-size: 0.98rem !important;
             padding: 12px 18px !important;
         }
 
         .btn-gradient:hover {
-            background: #1D4ED8 !important;
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.36) !important;
+            background: #EA580C !important;
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.36) !important;
             filter: none !important;
         }
 
@@ -982,8 +982,8 @@
         select:focus {
             outline: none;
             background: #ffffff !important;
-            border-color: #2563EB !important;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+            border-color: #F97316 !important;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14) !important;
         }
 
         .scan-btn {
@@ -992,9 +992,9 @@
             padding: 0 14px !important;
             white-space: nowrap;
             flex-shrink: 0;
-            background: #EFF6FF !important;
-            color: #1D4ED8 !important;
-            border: 1px solid #BFDBFE !important;
+            background: #FFF7ED !important;
+            color: #C2410C !important;
+            border: 1px solid #FED7AA !important;
             border-radius: 10px !important;
             font-weight: 600;
             font-size: 0.85rem;
@@ -1011,7 +1011,7 @@
         }
 
         .scan-btn:hover {
-            background: #DBEAFE !important;
+            background: #FFEDD5 !important;
         }
 
         .back-btn {
@@ -1130,9 +1130,9 @@
             line-height: 1.1;
         }
 
-        /* 深海藍 Hero 橫幅與活力橘主行動按鈕 */
+        /* 活力橘 Hero 橫幅與深海藍主行動按鈕 */
         .org-hero-banner {
-            background: #1E3A8A;
+            background: #EA580C;
             border-radius: 20px;
             padding: 1.75rem 2rem;
             color: #ffffff;
@@ -1144,7 +1144,7 @@
             justify-content: space-between;
             gap: 1.5rem;
             flex-wrap: wrap;
-            box-shadow: 0 14px 32px -10px rgba(30, 58, 138, 0.42);
+            box-shadow: 0 14px 32px -10px rgba(234, 88, 12, 0.42);
         }
 
         .org-hero-banner::after {
@@ -1155,7 +1155,7 @@
             width: 190px;
             height: 190px;
             border-radius: 50%;
-            background: rgba(249, 115, 22, 0.16);
+            background: rgba(30, 58, 138, 0.18);
             pointer-events: none;
         }
 
@@ -1167,12 +1167,12 @@
             width: 130px;
             height: 130px;
             border-radius: 50%;
-            background: rgba(37, 99, 235, 0.35);
+            background: rgba(255, 255, 255, 0.14);
             pointer-events: none;
         }
 
         .btn-orange {
-            background: #F97316 !important;
+            background: #1E3A8A !important;
             color: #ffffff !important;
             border: none !important;
             border-radius: 12px !important;
@@ -1184,16 +1184,16 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38) !important;
+            box-shadow: 0 6px 18px rgba(30, 58, 138, 0.35) !important;
             transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
             position: relative;
             z-index: 2;
         }
 
         .btn-orange:hover {
-            background: #EA580C !important;
+            background: #172554 !important;
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(249, 115, 22, 0.45) !important;
+            box-shadow: 0 10px 24px rgba(30, 58, 138, 0.45) !important;
         }
 
         .btn-orange:disabled {
@@ -1244,8 +1244,8 @@
             font-weight: 600;
         }
 
-        .org-badge.location { background: #EFF6FF; color: #2563EB; }
-        .org-badge.other { background: #FFF7ED; color: #EA580C; }
+        .org-badge.location { background: #FFF7ED; color: #EA580C; }
+        .org-badge.other { background: #EFF6FF; color: #2563EB; }
         .org-badge.non_photo { background: #f1f5f9; color: #475569; }
 
         .org-count-pill {
@@ -1372,8 +1372,8 @@
                         <i class="fa-solid fa-location-dot"></i> 照片地點分類
                     </button>
                 </div>
-                <span id="nav-vercel-pill" style="display: none; padding: 6px 12px; border-radius: 999px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; font-size: 0.8rem; font-weight: 600; align-items: center; gap: 6px;">
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #F97316; display: inline-block;"></span>
+                <span id="nav-vercel-pill" style="display: none; padding: 6px 12px; border-radius: 999px; background: #FFF7ED; border: 1px solid #FED7AA; color: #9A3412; font-size: 0.8rem; font-weight: 600; align-items: center; gap: 6px;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #2563EB; display: inline-block;"></span>
                     純瀏覽器端相簿整理
                 </span>
                 <button id="btn-toggle-pokemon" class="poke-toggle-btn" title="切換角落奔跑寶可夢">
@@ -1607,9 +1607,9 @@
                 <!-- 左側控制側欄 -->
                 <aside class="main-card org-sidebar">
                     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9;">
-                        <div style="width: 42px; height: 42px; border-radius: 12px; background: #1E3A8A; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.15rem; flex-shrink: 0; position: relative;">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background: #EA580C; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.15rem; flex-shrink: 0; position: relative;">
                             <i class="fa-solid fa-map-location-dot"></i>
-                            <span style="position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: #F97316; border: 2px solid #fff;"></span>
+                            <span style="position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: #2563EB; border: 2px solid #fff;"></span>
                         </div>
                         <div>
                             <h2 style="font-size: 1.08rem; font-weight: 700; color: #0f172a; margin: 0;">照片智慧地點分類</h2>
@@ -1618,7 +1618,7 @@
                     </div>
 
                     <div id="org-env-badge" style="display: none; margin-bottom: 1rem; padding: 8px 12px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 0.78rem; color: #334155; font-weight: 600;">
-                        <i class="fa-solid fa-shield-halved" style="color:#F97316;"></i> 純瀏覽器端處理（照片免上傳伺服器）
+                        <i class="fa-solid fa-shield-halved" style="color:#2563EB;"></i> 純瀏覽器端處理（照片免上傳伺服器）
                     </div>
                     <input type="file" id="org-webkit-dir-input" webkitdirectory multiple style="display: none;">
 
@@ -1666,14 +1666,14 @@
 
                 <!-- 右側主舞台 -->
                 <main>
-                    <!-- 深海藍 Hero 橫幅 -->
+                    <!-- 活力橘 Hero 橫幅 -->
                     <div class="org-hero-banner" id="org-hero-banner">
                         <div style="position: relative; z-index: 2; max-width: 520px;">
-                            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(249, 115, 22, 0.2); border: 1px solid rgba(249, 115, 22, 0.45); color: #FED7AA; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.6rem;">
+                            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(30, 58, 138, 0.35); border: 1px solid rgba(191, 219, 254, 0.45); color: #EFF6FF; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.6rem;">
                                 <i class="fa-solid fa-sparkles"></i> iPhone 月份相簿智慧整理
                             </div>
                             <h2 style="font-size: 1.45rem; font-weight: 700; margin: 0 0 0.35rem 0; color: #ffffff;">依地點與拍攝首日自動分好資料夾</h2>
-                            <p style="font-size: 0.86rem; color: #DBEAFE; margin: 0; line-height: 1.5;">截圖與零散照片進「其他」、非照片進「非照片檔案」，直接拖進 Google 相簿。</p>
+                            <p style="font-size: 0.86rem; color: #FFEDD5; margin: 0; line-height: 1.5;">截圖與零散照片進「其他」、非照片進「非照片檔案」，直接拖進 Google 相簿。</p>
                         </div>
                         <button type="button" onclick="document.getElementById('btn-org-choose-source').click()" class="btn-orange">
                             <i class="fa-regular fa-folder-open"></i> 立即選取月份資料夾
@@ -1682,22 +1682,22 @@
 
                     <!-- 四格統計儀表板 -->
                     <div class="org-stats-row">
-                        <div class="org-stat-card stat-blue">
-                            <div class="org-stat-icon" style="background:#EFF6FF; color:#2563EB;"><i class="fa-regular fa-folder-open"></i></div>
+                        <div class="org-stat-card stat-orange">
+                            <div class="org-stat-icon" style="background:#FFF7ED; color:#F97316;"><i class="fa-regular fa-folder-open"></i></div>
                             <div>
                                 <div class="org-stat-label">總掃描檔案</div>
                                 <div class="org-stat-value" id="org-stat-total">-</div>
                             </div>
                         </div>
-                        <div class="org-stat-card stat-navy">
-                            <div class="org-stat-icon" style="background:#EEF2FF; color:#1E3A8A;"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="org-stat-card stat-orange">
+                            <div class="org-stat-icon" style="background:#FFEDD5; color:#EA580C;"><i class="fa-solid fa-location-dot"></i></div>
                             <div>
                                 <div class="org-stat-label">地點相簿</div>
                                 <div class="org-stat-value" id="org-stat-loc">-</div>
                             </div>
                         </div>
-                        <div class="org-stat-card stat-orange">
-                            <div class="org-stat-icon" style="background:#FFF7ED; color:#F97316;"><i class="fa-regular fa-images"></i></div>
+                        <div class="org-stat-card stat-blue">
+                            <div class="org-stat-icon" style="background:#EFF6FF; color:#2563EB;"><i class="fa-regular fa-images"></i></div>
                             <div>
                                 <div class="org-stat-label">其他 / 零散</div>
                                 <div class="org-stat-value" id="org-stat-other">-</div>
@@ -1716,17 +1716,17 @@
                     <div class="main-card" id="org-empty-guide">
                         <div class="org-guide-grid" style="margin-top: 0; margin-bottom: 1.25rem;">
                             <div class="org-guide-step">
-                                <div class="org-guide-num" style="background:#EFF6FF; color:#2563EB;">1</div>
+                                <div class="org-guide-num" style="background:#FFF7ED; color:#EA580C;">1</div>
                                 <div style="font-weight: 600; font-size: 0.9rem; color: #0f172a; margin-bottom: 4px;">選取月份資料夾</div>
                                 <div style="font-size: 0.8rem; color: #64748b; line-height: 1.5;">支援 HEIC / JPG / PNG 與 MOV / MP4 影片（含 Live Photo 繼承定位）。</div>
                             </div>
                             <div class="org-guide-step">
-                                <div class="org-guide-num" style="background:#FFF7ED; color:#EA580C;">2</div>
+                                <div class="org-guide-num" style="background:#EFF6FF; color:#2563EB;">2</div>
                                 <div style="font-weight: 600; font-size: 0.9rem; color: #0f172a; margin-bottom: 4px;">預覽與自由改名</div>
                                 <div style="font-size: 0.8rem; color: #64748b; line-height: 1.5;">自動以首日 YYYY-MM-DD_地點 命名，卡片內可直接修改相簿名稱。</div>
                             </div>
                             <div class="org-guide-step">
-                                <div class="org-guide-num" style="background:#EFF6FF; color:#2563EB;">3</div>
+                                <div class="org-guide-num" style="background:#FFF7ED; color:#EA580C;">3</div>
                                 <div style="font-weight: 600; font-size: 0.9rem; color: #0f172a; margin-bottom: 4px;">一鍵建立資料夾</div>
                                 <div style="font-size: 0.8rem; color: #64748b; line-height: 1.5;">截圖與零散照進「其他」，文件進「非照片檔案」，原檔安全保留。</div>
                             </div>
@@ -1735,15 +1735,15 @@
                         <!-- 預期輸出資料夾結構示意 -->
                         <div style="background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 14px; padding: 1rem 1.25rem;">
                             <div style="font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 6px;">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #F97316;"></span>
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #2563EB;"></span>
                                 整理後輸出資料夾結構示意
                             </div>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.65rem; font-size: 0.82rem;">
-                                <div style="background:#fff; border:1px solid #BFDBFE; border-radius:10px; padding:9px 12px; display:flex; align-items:center; gap:8px; color:#1E3A8A; font-weight:600;">
-                                    <i class="fa-solid fa-folder" style="color:#2563EB;"></i> 2026-11-10_台北市信義區
-                                </div>
                                 <div style="background:#fff; border:1px solid #FED7AA; border-radius:10px; padding:9px 12px; display:flex; align-items:center; gap:8px; color:#C2410C; font-weight:600;">
-                                    <i class="fa-solid fa-folder" style="color:#F97316;"></i> 其他（截圖 / 零散照）
+                                    <i class="fa-solid fa-folder" style="color:#F97316;"></i> 2026-11-10_台北市信義區
+                                </div>
+                                <div style="background:#fff; border:1px solid #BFDBFE; border-radius:10px; padding:9px 12px; display:flex; align-items:center; gap:8px; color:#1E3A8A; font-weight:600;">
+                                    <i class="fa-solid fa-folder" style="color:#2563EB;"></i> 其他（截圖 / 零散照）
                                 </div>
                                 <div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:9px 12px; display:flex; align-items:center; gap:8px; color:#475569; font-weight:600;">
                                     <i class="fa-solid fa-folder" style="color:#64748B;"></i> 非照片檔案（.AAE / 文件）
@@ -1771,10 +1771,10 @@
                     <div id="org-progress-section" class="main-card" style="display: none; margin-top: 1rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <span id="org-progress-text" style="font-weight: 600; color: #0f172a;">正在整理... 0 / 0</span>
-                            <span id="org-progress-percent" style="font-weight: 700; color: #F97316;">0%</span>
+                            <span id="org-progress-percent" style="font-weight: 700; color: #2563EB;">0%</span>
                         </div>
                         <div style="width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 0.6rem;">
-                            <div id="org-progress-bar" style="width: 0%; height: 100%; background: #F97316; transition: width 0.25s;"></div>
+                            <div id="org-progress-bar" style="width: 0%; height: 100%; background: #2563EB; transition: width 0.25s;"></div>
                         </div>
                         <p id="org-current-file" style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.85rem;">準備中...</p>
                         <button class="back-btn" id="btn-org-stop" style="width: 100%; color: #dc2626 !important; border-color: #fecaca !important; background: #fef2f2 !important;">
