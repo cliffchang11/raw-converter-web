@@ -783,9 +783,9 @@
             --card-border: rgba(15, 23, 42, 0.08);
             --text-primary: #111827;
             --text-secondary: #6b7280;
-            --accent-primary: #007aff;
-            --accent-secondary: #10b981;
-            --accent-glow: rgba(0, 122, 255, 0.2);
+            --accent-primary: #2563EB;
+            --accent-secondary: #F97316;
+            --accent-glow: rgba(37, 99, 235, 0.22);
             --danger-color: #ef4444;
             --danger-glow: rgba(239, 68, 68, 0.2);
             --border-radius: 20px;
@@ -796,8 +796,8 @@
             padding: 0 0 96px 0;
             background-color: #f4f6f9;
             background-image:
-                radial-gradient(circle at 0% 0%, rgba(0, 122, 255, 0.06) 0%, transparent 45%),
-                radial-gradient(circle at 100% 20%, rgba(16, 185, 129, 0.06) 0%, transparent 40%);
+                radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 100% 20%, rgba(249, 115, 22, 0.08) 0%, transparent 40%);
             color: var(--text-primary);
         }
 
@@ -834,13 +834,13 @@
             width: 38px;
             height: 38px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #007aff, #10b981);
+            background: linear-gradient(135deg, #2563EB, #F97316);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #fff;
             font-size: 1.1rem;
-            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.25);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
         }
 
         .brand-title {
@@ -887,7 +887,7 @@
 
         .main-feature-tabs .tab-btn.active {
             background: #ffffff;
-            color: #007aff;
+            color: #2563EB;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
         }
 
@@ -947,19 +947,19 @@
         select:focus {
             outline: none;
             background: #ffffff !important;
-            border-color: #007aff !important;
-            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12) !important;
+            border-color: #2563EB !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
         }
 
         .scan-btn {
-            background: #eff6ff !important;
-            color: #007aff !important;
-            border: 1px solid rgba(0, 122, 255, 0.25) !important;
+            background: #EFF6FF !important;
+            color: #2563EB !important;
+            border: 1px solid rgba(37, 99, 235, 0.25) !important;
             font-weight: 600;
         }
 
         .scan-btn:hover {
-            background: #dbeafe !important;
+            background: #DBEAFE !important;
         }
 
         .back-btn {
@@ -979,7 +979,7 @@
 
         .mode-selector-wrapper .tab-btn.active {
             background: #ffffff !important;
-            color: #007aff !important;
+            color: #2563EB !important;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
         }
 
@@ -1101,8 +1101,8 @@
             font-weight: 600;
         }
 
-        .org-badge.location { background: #ecfdf5; color: #059669; }
-        .org-badge.other { background: #fffbeb; color: #d97706; }
+        .org-badge.location { background: #EFF6FF; color: #2563EB; }
+        .org-badge.other { background: #FFF7ED; color: #EA580C; }
         .org-badge.non_photo { background: #f1f5f9; color: #475569; }
 
         .org-count-pill {
@@ -1213,7 +1213,7 @@
     <nav class="top-navbar">
         <div class="top-navbar-inner">
             <div class="brand-pill">
-                <div class="brand-icon"><i class="fa-solid fa-images"></i></div>
+                <div class="brand-icon" style="overflow:hidden; background:none;"><img src="/favicon.png" alt="Logo" style="width:100%;height:100%;object-fit:cover;"></div>
                 <div>
                     <div class="brand-title">Smart Photo Studio</div>
                     <div class="brand-sub">智慧相簿地點分類與影像工具</div>
@@ -1460,7 +1460,7 @@
                 <!-- 左側控制側欄 -->
                 <aside class="main-card org-sidebar">
                     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem;">
-                        <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #10b981, #007aff); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.25rem; flex-shrink: 0;">
+                        <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #2563EB, #F97316); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.25rem; flex-shrink: 0; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
                             <i class="fa-solid fa-map-location-dot"></i>
                         </div>
                         <div>
@@ -1469,7 +1469,7 @@
                         </div>
                     </div>
 
-                    <div id="org-env-badge" style="display: none; margin-bottom: 1rem; padding: 8px 12px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; font-size: 0.78rem; color: #047857; font-weight: 600;">
+                    <div id="org-env-badge" style="display: none; margin-bottom: 1rem; padding: 8px 12px; border-radius: 10px; background: #EFF6FF; border: 1px solid #BFDBFE; font-size: 0.78rem; color: #1D4ED8; font-weight: 600;">
                         <i class="fa-solid fa-shield-halved"></i> 純瀏覽器端模式（照片免上傳，隱私安全）
                     </div>
                     <input type="file" id="org-webkit-dir-input" webkitdirectory multiple style="display: none;">
@@ -1521,15 +1521,15 @@
                     <!-- 四格統計儀表板 -->
                     <div class="org-stats-row">
                         <div class="org-stat-card">
-                            <div class="org-stat-label"><i class="fa-regular fa-folder-open" style="color:#007aff;"></i> 總掃描檔案</div>
+                            <div class="org-stat-label"><i class="fa-regular fa-folder-open" style="color:#2563EB;"></i> 總掃描檔案</div>
                             <div class="org-stat-value" id="org-stat-total">-</div>
                         </div>
                         <div class="org-stat-card">
-                            <div class="org-stat-label"><i class="fa-solid fa-location-dot" style="color:#10b981;"></i> 地點相簿</div>
+                            <div class="org-stat-label"><i class="fa-solid fa-location-dot" style="color:#2563EB;"></i> 地點相簿</div>
                             <div class="org-stat-value" id="org-stat-loc">-</div>
                         </div>
                         <div class="org-stat-card">
-                            <div class="org-stat-label"><i class="fa-regular fa-images" style="color:#f59e0b;"></i> 其他 / 零散</div>
+                            <div class="org-stat-label"><i class="fa-regular fa-images" style="color:#F97316;"></i> 其他 / 零散</div>
                             <div class="org-stat-value" id="org-stat-other">-</div>
                         </div>
                         <div class="org-stat-card">
@@ -1544,17 +1544,17 @@
                         <p style="font-size: 0.88rem; color: #6b7280; margin-bottom: 0;">在左側選取來源資料夾後，系統會自動依 GPS 與連續日期分群，方便直接拖進 Google 相簿。</p>
                         <div class="org-guide-grid">
                             <div class="org-guide-step">
-                                <div class="org-guide-num">1</div>
+                                <div class="org-guide-num" style="background:#EFF6FF; color:#2563EB;">1</div>
                                 <div style="font-weight: 600; font-size: 0.9rem; color: #111827; margin-bottom: 4px;">選取月份資料夾</div>
                                 <div style="font-size: 0.8rem; color: #6b7280;">支援 HEIC / JPG / PNG 與 MOV / MP4 影片（含 Live Photo 繼承定位）。</div>
                             </div>
                             <div class="org-guide-step">
-                                <div class="org-guide-num" style="background:#ecfdf5; color:#059669;">2</div>
+                                <div class="org-guide-num" style="background:#FFF7ED; color:#F97316;">2</div>
                                 <div style="font-weight: 600; font-size: 0.9rem; color: #111827; margin-bottom: 4px;">預覽與自由改名</div>
                                 <div style="font-size: 0.8rem; color: #6b7280;">自動以首日 YYYY-MM-DD_地點 命名，卡片內可直接修改相簿名稱。</div>
                             </div>
                             <div class="org-guide-step">
-                                <div class="org-guide-num" style="background:#fef3c7; color:#d97706;">3</div>
+                                <div class="org-guide-num" style="background:#EFF6FF; color:#2563EB;">3</div>
                                 <div style="font-weight: 600; font-size: 0.9rem; color: #111827; margin-bottom: 4px;">一鍵建立資料夾</div>
                                 <div style="font-size: 0.8rem; color: #6b7280;">截圖與零散照進「其他」，文件進「非照片檔案」，原檔安全保留。</div>
                             </div>
@@ -1568,7 +1568,7 @@
                                 <h3 id="org-summary-title" style="font-size: 1.1rem; font-weight: 700; color: #111827; margin: 0;">分析完成</h3>
                                 <p id="org-summary-desc" style="font-size: 0.83rem; color: #6b7280; margin: 2px 0 0 0;">共掃描 0 個檔案</p>
                             </div>
-                            <button class="btn-gradient" id="btn-org-execute" style="background: linear-gradient(135deg, #10b981, #059669); padding: 10px 22px;">
+                            <button class="btn-gradient" id="btn-org-execute" style="width: auto; background: linear-gradient(135deg, #2563EB, #F97316); padding: 10px 22px;">
                                 <i class="fa-solid fa-play"></i> 開始整理資料夾
                             </button>
                         </div>
@@ -1580,10 +1580,10 @@
                     <div id="org-progress-section" class="main-card" style="display: none; margin-top: 1rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <span id="org-progress-text" style="font-weight: 600; color: #111827;">正在整理... 0 / 0</span>
-                            <span id="org-progress-percent" style="font-weight: 700; color: #10b981;">0%</span>
+                            <span id="org-progress-percent" style="font-weight: 700; color: #2563EB;">0%</span>
                         </div>
                         <div style="width: 100%; height: 10px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-bottom: 0.6rem;">
-                            <div id="org-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #10b981, #007aff); transition: width 0.25s;"></div>
+                            <div id="org-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #2563EB, #F97316); transition: width 0.25s;"></div>
                         </div>
                         <p id="org-current-file" style="font-size: 0.82rem; color: #6b7280; margin-bottom: 0.85rem;">準備中...</p>
                         <button class="back-btn" id="btn-org-stop" style="width: 100%; color: #dc2626 !important; border-color: #fecaca !important; background: #fef2f2 !important;">
@@ -1592,10 +1592,10 @@
                     </div>
 
                     <!-- 完成結果區 -->
-                    <div id="org-complete-section" class="main-card" style="display: none; margin-top: 1rem; text-align: center; background: #f0fdf4; border-color: #bbf7d0;">
-                        <i class="fa-solid fa-circle-check" style="font-size: 2.5rem; color: #10b981; margin-bottom: 0.5rem;"></i>
-                        <h3 style="margin: 0 0 0.4rem 0; color: #14532d;">照片分類整理完成！</h3>
-                        <p id="org-complete-desc" style="font-size: 0.9rem; color: #15803d; margin-bottom: 0;"></p>
+                    <div id="org-complete-section" class="main-card" style="display: none; margin-top: 1rem; text-align: center; background: #EFF6FF; border-color: #BFDBFE;">
+                        <i class="fa-solid fa-circle-check" style="font-size: 2.5rem; color: #2563EB; margin-bottom: 0.5rem;"></i>
+                        <h3 style="margin: 0 0 0.4rem 0; color: #1E3A8A;">照片分類整理完成！</h3>
+                        <p id="org-complete-desc" style="font-size: 0.9rem; color: #1D4ED8; margin-bottom: 0;"></p>
                     </div>
                 </main>
             </div>
