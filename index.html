@@ -1090,25 +1090,116 @@
 
         .org-stat-card {
             background: #ffffff;
-            border: 1px solid rgba(15, 23, 42, 0.07);
+            border: 1px solid rgba(15, 23, 42, 0.08);
             border-radius: 16px;
             padding: 1rem 1.1rem;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            border-bottom: 3px solid transparent;
+        }
+
+        .org-stat-card.stat-blue { border-bottom-color: #2563EB; }
+        .org-stat-card.stat-navy { border-bottom-color: #1E3A8A; }
+        .org-stat-card.stat-orange { border-bottom-color: #F97316; }
+        .org-stat-card.stat-slate { border-bottom-color: #94A3B8; }
+
+        .org-stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
         }
 
         .org-stat-label {
-            font-size: 0.78rem;
-            color: #6b7280;
-            margin-bottom: 4px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 2px;
         }
 
         .org-stat-value {
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 700;
-            color: #111827;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        /* 深海藍 Hero 橫幅與活力橘主行動按鈕 */
+        .org-hero-banner {
+            background: #1E3A8A;
+            border-radius: 20px;
+            padding: 1.75rem 2rem;
+            color: #ffffff;
+            margin-bottom: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            box-shadow: 0 14px 32px -10px rgba(30, 58, 138, 0.42);
+        }
+
+        .org-hero-banner::after {
+            content: '';
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(249, 115, 22, 0.16);
+            pointer-events: none;
+        }
+
+        .org-hero-banner::before {
+            content: '';
+            position: absolute;
+            right: 80px;
+            bottom: -55px;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.35);
+            pointer-events: none;
+        }
+
+        .btn-orange {
+            background: #F97316 !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 12px !important;
+            padding: 12px 22px !important;
+            font-size: 0.95rem !important;
+            font-weight: 700 !important;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38) !important;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-orange:hover {
+            background: #EA580C !important;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(249, 115, 22, 0.45) !important;
+        }
+
+        .btn-orange:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
         }
 
         /* 預覽相簿卡片網格 */
@@ -1575,38 +1666,54 @@
 
                 <!-- 右側主舞台 -->
                 <main>
+                    <!-- 深海藍 Hero 橫幅 -->
+                    <div class="org-hero-banner" id="org-hero-banner">
+                        <div style="position: relative; z-index: 2; max-width: 520px;">
+                            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(249, 115, 22, 0.2); border: 1px solid rgba(249, 115, 22, 0.45); color: #FED7AA; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.6rem;">
+                                <i class="fa-solid fa-sparkles"></i> iPhone 月份相簿智慧整理
+                            </div>
+                            <h2 style="font-size: 1.45rem; font-weight: 700; margin: 0 0 0.35rem 0; color: #ffffff;">依地點與拍攝首日自動分好資料夾</h2>
+                            <p style="font-size: 0.86rem; color: #DBEAFE; margin: 0; line-height: 1.5;">截圖與零散照片進「其他」、非照片進「非照片檔案」，直接拖進 Google 相簿。</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('btn-org-choose-source').click()" class="btn-orange">
+                            <i class="fa-regular fa-folder-open"></i> 立即選取月份資料夾
+                        </button>
+                    </div>
+
                     <!-- 四格統計儀表板 -->
                     <div class="org-stats-row">
-                        <div class="org-stat-card">
-                            <div class="org-stat-label"><i class="fa-regular fa-folder-open" style="color:#2563EB;"></i> 總掃描檔案</div>
-                            <div class="org-stat-value" id="org-stat-total">-</div>
+                        <div class="org-stat-card stat-blue">
+                            <div class="org-stat-icon" style="background:#EFF6FF; color:#2563EB;"><i class="fa-regular fa-folder-open"></i></div>
+                            <div>
+                                <div class="org-stat-label">總掃描檔案</div>
+                                <div class="org-stat-value" id="org-stat-total">-</div>
+                            </div>
                         </div>
-                        <div class="org-stat-card">
-                            <div class="org-stat-label"><i class="fa-solid fa-location-dot" style="color:#2563EB;"></i> 地點相簿</div>
-                            <div class="org-stat-value" id="org-stat-loc">-</div>
+                        <div class="org-stat-card stat-navy">
+                            <div class="org-stat-icon" style="background:#EEF2FF; color:#1E3A8A;"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <div class="org-stat-label">地點相簿</div>
+                                <div class="org-stat-value" id="org-stat-loc">-</div>
+                            </div>
                         </div>
-                        <div class="org-stat-card">
-                            <div class="org-stat-label"><i class="fa-regular fa-images" style="color:#F97316;"></i> 其他 / 零散</div>
-                            <div class="org-stat-value" id="org-stat-other">-</div>
+                        <div class="org-stat-card stat-orange">
+                            <div class="org-stat-icon" style="background:#FFF7ED; color:#F97316;"><i class="fa-regular fa-images"></i></div>
+                            <div>
+                                <div class="org-stat-label">其他 / 零散</div>
+                                <div class="org-stat-value" id="org-stat-other">-</div>
+                            </div>
                         </div>
-                        <div class="org-stat-card">
-                            <div class="org-stat-label"><i class="fa-regular fa-file-lines" style="color:#64748b;"></i> 非照片檔</div>
-                            <div class="org-stat-value" id="org-stat-nonphoto">-</div>
+                        <div class="org-stat-card stat-slate">
+                            <div class="org-stat-icon" style="background:#F1F5F9; color:#475569;"><i class="fa-regular fa-file-lines"></i></div>
+                            <div>
+                                <div class="org-stat-label">非照片檔</div>
+                                <div class="org-stat-value" id="org-stat-nonphoto">-</div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- 未掃描前的導引卡與快速行動區 -->
                     <div class="main-card" id="org-empty-guide">
-                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
-                            <div>
-                                <h3 style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-bottom: 0.3rem;">準備整理你的月份相簿</h3>
-                                <p style="font-size: 0.88rem; color: #64748b; margin: 0;">選取來源資料夾後，系統會自動依 GPS 與連續日期分群，方便直接上傳 Google 相簿。</p>
-                            </div>
-                            <button type="button" onclick="document.getElementById('btn-org-choose-source').click()" class="scan-btn" style="height: 40px; padding: 0 16px !important; background: #1E3A8A !important; color: #ffffff !important; border-color: #1E3A8A !important;">
-                                <i class="fa-regular fa-folder-open"></i> 立即選取資料夾
-                            </button>
-                        </div>
-
                         <div class="org-guide-grid" style="margin-top: 0; margin-bottom: 1.25rem;">
                             <div class="org-guide-step">
                                 <div class="org-guide-num" style="background:#EFF6FF; color:#2563EB;">1</div>
@@ -1628,17 +1735,17 @@
                         <!-- 預期輸出資料夾結構示意 -->
                         <div style="background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 14px; padding: 1rem 1.25rem;">
                             <div style="font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 6px;">
-                                <span style="width: 7px; height: 7px; border-radius: 50%; background: #F97316;"></span>
-                                輸出資料夾結構示意
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #F97316;"></span>
+                                整理後輸出資料夾結構示意
                             </div>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.65rem; font-size: 0.82rem;">
-                                <div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:8px 12px; display:flex; align-items:center; gap:8px; color:#1E3A8A; font-weight:600;">
+                                <div style="background:#fff; border:1px solid #BFDBFE; border-radius:10px; padding:9px 12px; display:flex; align-items:center; gap:8px; color:#1E3A8A; font-weight:600;">
                                     <i class="fa-solid fa-folder" style="color:#2563EB;"></i> 2026-11-10_台北市信義區
                                 </div>
-                                <div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:8px 12px; display:flex; align-items:center; gap:8px; color:#C2410C; font-weight:600;">
+                                <div style="background:#fff; border:1px solid #FED7AA; border-radius:10px; padding:9px 12px; display:flex; align-items:center; gap:8px; color:#C2410C; font-weight:600;">
                                     <i class="fa-solid fa-folder" style="color:#F97316;"></i> 其他（截圖 / 零散照）
                                 </div>
-                                <div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:8px 12px; display:flex; align-items:center; gap:8px; color:#475569; font-weight:600;">
+                                <div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:9px 12px; display:flex; align-items:center; gap:8px; color:#475569; font-weight:600;">
                                     <i class="fa-solid fa-folder" style="color:#64748B;"></i> 非照片檔案（.AAE / 文件）
                                 </div>
                             </div>
@@ -1652,7 +1759,7 @@
                                 <h3 id="org-summary-title" style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin: 0;">分析完成</h3>
                                 <p id="org-summary-desc" style="font-size: 0.83rem; color: #64748b; margin: 2px 0 0 0;">共掃描 0 個檔案</p>
                             </div>
-                            <button class="btn-gradient" id="btn-org-execute" style="width: auto; padding: 10px 22px !important;">
+                            <button class="btn-orange" id="btn-org-execute">
                                 <i class="fa-solid fa-play"></i> 開始整理資料夾
                             </button>
                         </div>
@@ -1664,10 +1771,10 @@
                     <div id="org-progress-section" class="main-card" style="display: none; margin-top: 1rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <span id="org-progress-text" style="font-weight: 600; color: #0f172a;">正在整理... 0 / 0</span>
-                            <span id="org-progress-percent" style="font-weight: 700; color: #2563EB;">0%</span>
+                            <span id="org-progress-percent" style="font-weight: 700; color: #F97316;">0%</span>
                         </div>
                         <div style="width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 0.6rem;">
-                            <div id="org-progress-bar" style="width: 0%; height: 100%; background: #2563EB; transition: width 0.25s;"></div>
+                            <div id="org-progress-bar" style="width: 0%; height: 100%; background: #F97316; transition: width 0.25s;"></div>
                         </div>
                         <p id="org-current-file" style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.85rem;">準備中...</p>
                         <button class="back-btn" id="btn-org-stop" style="width: 100%; color: #dc2626 !important; border-color: #fecaca !important; background: #fef2f2 !important;">
@@ -2704,6 +2811,9 @@
 
                 renderOrgGroups(orgPlannedGroups);
                 document.getElementById('org-preview-section').style.display = orgPlannedGroups.length ? 'block' : 'none';
+                if (orgPlannedGroups.length && window.triggerPokemonCelebrate) {
+                    window.triggerPokemonCelebrate('分類好囉！✨');
+                }
                 if (!orgPlannedGroups.length) {
                     showError('此資料夾內沒有找到任何檔案');
                 }
@@ -2769,6 +2879,7 @@
                         document.getElementById('org-complete-desc').textContent = orgBrowserDestHandle
                             ? `成功整理 ${result.successCount} 個檔案（失敗 ${result.failCount} 個），耗時 ${sec} 秒，已寫入本機資料夾：${orgBrowserDestHandle.name}`
                             : `成功整理 ${result.successCount} 個檔案，耗時 ${sec} 秒，已打包下載 organized_photos.zip`;
+                        if (window.triggerPokemonCelebrate) window.triggerPokemonCelebrate('整理完成！🎉');
                     }
                 } catch (err) {
                     document.getElementById('org-progress-section').style.display = 'none';
@@ -2827,6 +2938,7 @@
                                 document.getElementById('org-complete-section').style.display = 'block';
                                 document.getElementById('org-complete-desc').textContent =
                                     `成功整理 ${p.success_count} 個檔案（失敗 ${p.fail_count} 個），耗時 ${p.elapsed_time} 秒，輸出至：${p.dest_dir}`;
+                                if (window.triggerPokemonCelebrate) window.triggerPokemonCelebrate('整理完成！🎉');
                             }
                         }
                     } catch (err) {
@@ -2848,7 +2960,7 @@
 
         detectExecutionEnvironment();
 
-        // --- 網頁角落奔跑寶可夢系統 ---
+        // --- 網頁角落奔跑寶可夢互動系統 (相遇打招呼 / 排隊散步 / 好奇互動 / 任務慶祝) ---
         (function initCornerPokemon() {
             const stage = document.getElementById('pokemon-stage');
             const toggleBtn = document.getElementById('btn-toggle-pokemon');
@@ -2865,10 +2977,22 @@
                 { id: 39, name: '胖丁', quote: '♪～' },
                 { id: 94, name: '耿鬼', quote: 'Hehe!' },
             ];
+            const GREET_EMOTES = ['❤️', '🎵', '✨', '👋'];
 
             let enabled = true;
             let animId = null;
+            let frameCount = 0;
             const runners = [];
+
+            function showBubbleAndHop(r, text, duration = 1200) {
+                r.el.classList.remove('poke-hopping');
+                void r.el.offsetWidth;
+                r.el.classList.add('poke-hopping');
+                r.bubble.textContent = text;
+                r.bubble.classList.add('show');
+                clearTimeout(r.bubbleTimer);
+                r.bubbleTimer = setTimeout(() => r.bubble.classList.remove('show'), duration);
+            }
 
             POKEMON_ROSTER.forEach((p, idx) => {
                 const el = document.createElement('div');
@@ -2892,47 +3016,128 @@
                     el,
                     img,
                     bubble,
-                    x: (idx % 2 === 0 ? 18 : Math.max(200, window.innerWidth - 180)) + idx * 24,
+                    quote: p.quote,
+                    x: (idx % 2 === 0 ? 18 : Math.max(200, window.innerWidth - 180)) + idx * 28,
                     dir: idx % 2 === 0 ? 1 : -1,
-                    speed: 0.55 + (idx % 4) * 0.22,
+                    speed: 0.6 + (idx % 4) * 0.2,
                     pauseFrames: 0,
+                    greetCooldown: 0,
+                    followTarget: null,
+                    followFrames: 0,
+                    bubbleTimer: null,
                 };
 
+                el.addEventListener('mouseenter', () => {
+                    if (runner.pauseFrames <= 0) {
+                        runner.pauseFrames = 38;
+                        showBubbleAndHop(runner, Math.random() > 0.5 ? '?! 👀' : '✨', 900);
+                    }
+                });
+
                 el.addEventListener('click', () => {
-                    el.classList.remove('poke-hopping');
-                    void el.offsetWidth;
-                    el.classList.add('poke-hopping');
-                    bubble.classList.add('show');
-                    setTimeout(() => bubble.classList.remove('show'), 1300);
+                    showBubbleAndHop(runner, `${runner.quote} ❤️`, 1300);
                 });
 
                 runners.push(runner);
             });
 
+            function maybeStartParade() {
+                if (runners.length < 3) return;
+                const leaderIdx = Math.floor(Math.random() * runners.length);
+                const leader = runners[leaderIdx];
+                leader.followTarget = null;
+                let count = 0;
+                for (let i = 0; i < runners.length && count < 2; i++) {
+                    if (i === leaderIdx) continue;
+                    if (Math.random() < 0.45) {
+                        runners[i].followTarget = leader;
+                        runners[i].followFrames = 240;
+                        showBubbleAndHop(runners[i], '跟上！🐾', 1000);
+                        count += 1;
+                    }
+                }
+            }
+
             function tick() {
                 if (!enabled) return;
+                frameCount += 1;
                 const maxX = Math.max(120, window.innerWidth - 72);
+
+                if (frameCount % 520 === 0) {
+                    maybeStartParade();
+                }
+
+                // 1. 相遇打招呼偵測
+                for (let i = 0; i < runners.length; i++) {
+                    const a = runners[i];
+                    if (a.greetCooldown > 0) a.greetCooldown -= 1;
+                    if (a.greetCooldown > 0 || a.pauseFrames > 0 || a.followTarget) continue;
+
+                    for (let j = i + 1; j < runners.length; j++) {
+                        const b = runners[j];
+                        if (b.greetCooldown > 0 || b.pauseFrames > 0 || b.followTarget) continue;
+                        if (a.dir !== b.dir && Math.abs(a.x - b.x) < 42) {
+                            a.dir = a.x < b.x ? 1 : -1;
+                            b.dir = -a.dir;
+                            a.pauseFrames = 60;
+                            b.pauseFrames = 60;
+                            a.greetCooldown = 360;
+                            b.greetCooldown = 360;
+                            const emote = GREET_EMOTES[(i + j + frameCount) % GREET_EMOTES.length];
+                            showBubbleAndHop(a, `${a.quote} ${emote}`, 1100);
+                            showBubbleAndHop(b, `${b.quote} ${emote}`, 1100);
+                            break;
+                        }
+                    }
+                }
+
+                // 2. 更新每隻位置與排隊跟隨
                 for (const r of runners) {
                     if (r.pauseFrames > 0) {
                         r.pauseFrames -= 1;
+                        r.img.style.transform = r.dir > 0 ? 'scaleX(-1)' : 'scaleX(1)';
                         continue;
                     }
-                    r.x += r.dir * r.speed;
-                    if (r.x <= 8) {
-                        r.x = 8;
-                        r.dir = 1;
-                    } else if (r.x >= maxX) {
-                        r.x = maxX;
-                        r.dir = -1;
-                    } else if (Math.random() < 0.0025) {
-                        r.pauseFrames = 45 + Math.floor(Math.random() * 60);
+
+                    if (r.followTarget && r.followFrames > 0) {
+                        r.followFrames -= 1;
+                        const targetX = r.followTarget.x - r.followTarget.dir * 42;
+                        const dx = targetX - r.x;
+                        if (Math.abs(dx) > 4) {
+                            r.dir = dx > 0 ? 1 : -1;
+                            r.x += r.dir * (r.speed * 1.35);
+                        } else {
+                            r.dir = r.followTarget.dir;
+                        }
+                        if (r.followFrames === 0) r.followTarget = null;
+                    } else {
+                        r.x += r.dir * r.speed;
+                        if (r.x <= 8) {
+                            r.x = 8;
+                            r.dir = 1;
+                        } else if (r.x >= maxX) {
+                            r.x = maxX;
+                            r.dir = -1;
+                        } else if (Math.random() < 0.002) {
+                            r.pauseFrames = 40 + Math.floor(Math.random() * 50);
+                        }
                     }
+
                     r.el.style.left = `${r.x}px`;
-                    // PokeAPI sprites 預設朝左，往右移動時水平翻轉
                     r.img.style.transform = r.dir > 0 ? 'scaleX(-1)' : 'scaleX(1)';
                 }
                 animId = requestAnimationFrame(tick);
             }
+
+            window.triggerPokemonCelebrate = function (msg = '完成啦！🎉') {
+                if (!enabled) return;
+                runners.forEach((r, idx) => {
+                    setTimeout(() => {
+                        r.pauseFrames = 55;
+                        showBubbleAndHop(r, idx % 2 === 0 ? msg : `${r.quote} 🎉`, 1500);
+                    }, idx * 75);
+                });
+            };
 
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', () => {
