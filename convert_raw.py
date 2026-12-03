@@ -451,6 +451,18 @@ class WebRequestHandler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+        elif route == '/favicon.ico':
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/x-icon')
+            self.end_headers()
+            try:
+                ico_path = Path(__file__).parent / 'favicon.ico'
+                if ico_path.exists():
+                    with open(ico_path, 'rb') as f:
+                        self.wfile.write(f.read())
+            except Exception:
+                pass
+
         elif route == '/vercel_organizer.js':
             self.send_response(200)
             self.send_header('Content-Type', 'application/javascript; charset=utf-8')
